@@ -270,8 +270,11 @@ function ldHide(){clearTimeout(ldT);$("ldo").style.display="none";$("ldx").style
 $("ldx").onclick=ldHide;
 function prog(n,t){$("ldt").textContent=t;$("ldb").style.width=PG[n]+"%"}
 const hasTok=()=>tok&&Date.now()<tokExp-30000;
-function login(silent){return new Promise((res,rej)=>{
-  if(!(window.google&&google.accounts&&google.accounts.oauth2)){rej({code:"gis_unavailable"});return}
+const gisOK=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
+const gisWait=()=>new Promise(r=>{if(gisOK()){r(true);return}let n=0;const t=setInterval(()=>{if(gisOK()||++n>50){clearInterval(t);r(gisOK())}},100)});
+async function login(silent){
+  if(!await gisWait())throw {code:"gis_unavailable"};
+  return new Promise((res,rej)=>{
   if(!tc)tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>cbk&&cbk(r),error_callback:e=>ecb&&ecb(e)});
   cbk=r=>{
     if(!(r&&r.access_token)){rej({code:(r&&r.error)||"login_failed"});return}
