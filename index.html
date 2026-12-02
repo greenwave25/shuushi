@@ -12,16 +12,39 @@
 <meta name="theme-color" content="#000000">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{--bg:#000;--bg2:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--ln:#333;--pos:#4da3ff;--neg:#ff6b61;--ac:#0a6cc9;--net:#f5c542;--tot:#7fd9a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+:root{--bg:#000;--bg2:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--ln:#333;--pos:#4da3ff;--neg:#ff6b61;--ac:#0a6cc9;--net:#f5c542;--tot:#7fd9a0;box-sizing:border-box;padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--bg2:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--ln:#333;--pos:#4da3ff;--neg:#ff6b61;--ac:#0a6cc9;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#000;--bg2:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--ln:#333;--pos:#4da3ff;--neg:#ff6b61;color-scheme:dark}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;position:relative;background:var(--bg);color:var(--tx);font:15px -apple-system,"Hiragino Sans",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
-.scr{position:absolute;inset:0 0 68px 0;display:none;flex-direction:column}.scr.on{display:flex}
+.scr{position:absolute;inset:env(safe-area-inset-top,0px) 0 68px 0;display:none;flex-direction:column}.scr.on{display:flex}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 button{font:inherit;color:var(--tx);background:var(--bg2);border:0;border-radius:10px;padding:10px 14px}
 .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--ln);flex:none}
 .hd b{font-size:17px}
+
+#sbc{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:100}
+.ov{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:24}
+.ov.show{display:flex}
+.ov .form{order:1;flex:1;overflow-y:auto;padding:4px 16px 16px}
+.ov .bar{order:2;display:flex;gap:8px;padding:0 12px;height:78px;box-sizing:border-box;align-items:center;border-top:1px solid var(--ln)}
+.ov .bar button{flex:1;height:54px;padding:0;border-radius:8px;border:1px solid var(--ln);background:#161616;color:var(--tx);font-size:16px}
+.shead{padding:10px;font-size:16px;color:var(--sub);text-align:center}
+input[type=email]{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
+label.f{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
+label.fh{font-weight:800;font-size:17px;color:var(--tx);margin-top:16px}
+label.fh small{font-weight:400;font-size:12px;color:var(--sub);margin-left:6px}
+.sbtn{display:block;width:100%;padding:13px;margin-top:10px;border-radius:8px;border:1px solid var(--ln);background:#161616;color:var(--tx);font-size:15px;text-align:left}
+.sbtn small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.hint{font-size:12px;color:var(--sub);margin-top:6px}
+.initbtn{padding:16px 18px;margin-top:6px}
+.initbtn.warn{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.itl{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:700;margin-bottom:10px}
+.chev{color:var(--sub);font-size:24px;font-weight:400}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--ln)}
+.ik{color:var(--sub);font-size:14px;flex:none}
+.iv{font-size:16px;font-weight:600;color:var(--tx);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv.unset{color:#1c1300;background:#f5c542;border-radius:12px;padding:2px 12px;font-weight:800;flex:none}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto 54dvh 1fr}
 #srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#3d2f00;color:#ffd60a;font-size:13px;max-height:0;overflow:hidden;padding:0 12px}#srow.show{max-height:64px;padding:6px 12px}#srow button{padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}
@@ -69,6 +92,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 .spn{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #cin svg{pointer-events:none}
 </style></head><body>
+<div id="sbc"></div>
 
 <div id="A" class="scr on"><div id="srow"><span id="smsg"></span><button id="sbtn"></button></div><div id="cal"></div>
 <div id="pn"><div id="pbox"><div id="pd"></div><div id="pt"></div><div class="r"><span id="pm"></span><span id="pg"></span></div></div>
@@ -93,33 +117,38 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div id="cw"></div></div>
 
 <div id="tb"><button id="tin" class="on">入力</button><button id="tan">分析</button><button id="tst">設定</button></div>
-<div id="H" class="scr"><div class="hd"><button id="hbk">‹ 戻る</button><b>画面設定</b><span style="width:60px"></span></div>
-<div class="body" style="gap:16px;overflow-y:auto"><div id="sdv" style="font-size:13px;color:var(--sub)"></div><div><label>金額の文字サイズ</label><div id="sfs" class="row"></div></div>
+<div id="H" class="ov"><div class="shead">画面設定</div>
+<div class="form" style="display:flex;flex-direction:column;gap:16px"><div id="sdv" style="font-size:13px;color:var(--sub)"></div><div><label>金額の文字サイズ</label><div id="sfs" class="row"></div></div>
 <div><label>利益の色</label><div id="spc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
 <div><label>損失の色</label><div id="slc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
-<div><label>プレビュー</label><div id="spv" style="font-size:22px;font-weight:700"></div></div></div></div>
+<div><label>プレビュー</label><div id="spv" style="font-size:22px;font-weight:700"></div></div></div><div class="bar"><button id="hbk">戻る</button></div></div>
 
 <div id="ldo" style="position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center"><div style="background:var(--bg2);border-radius:16px;padding:24px 28px;width:80%;max-width:300px;text-align:center;box-sizing:border-box"><div class="spn"></div><div style="font-size:16px;font-weight:600;margin:14px 0 4px">データを読み込み中…</div><div id="ldt" style="font-size:13px;color:var(--sub);min-height:18px">準備しています</div><div style="height:6px;background:var(--ln);border-radius:3px;margin-top:14px;overflow:hidden"><div id="ldb" style="height:100%;width:5%;background:var(--ac);transition:width .3s"></div></div><button id="ldx" style="display:none;margin-top:14px;padding:8px 16px;font-size:14px">閉じる</button></div></div>
 <div id="ymo" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:25;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:16px;width:100%;max-width:340px;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><button id="yp" class="mv" aria-label="前年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="yl" style="font-size:20px"></b><button id="yn" class="mv" aria-label="翻年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="yg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="yc" style="flex:1;background:var(--bg);padding:12px;font-size:15px">キャンセル</button><button id="yt" aria-label="本日へ" style="background:var(--bg);padding:10px 18px;color:#fff;line-height:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div></div>
-<div id="G" class="scr"><div class="hd"><button id="gbk">‹ 戻る</button><b>Googleドライブ</b><span style="width:60px"></span></div>
-<div class="body" style="overflow-y:auto"><div style="font-size:13px;color:var(--sub)">収支データを、Googleドライブの「WebApp」&gt;「shuushi」フォルダに、「収支データ.dat」として保存します。</div>
-<div><label>状態</label><div id="sync" style="font-size:17px">未接続</div></div>
-<button class="big pri" id="gcon">接続</button>
-<div><label>Googleアカウント（メールアドレス）</label><input type="text" id="acct" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="例: name@gmail.com"></div>
-<div class="chk"><label><input type="checkbox" id="autoR"> 次に開いたとき自動で接続する</label></div>
-<div id="rdlast" style="font-size:12px;color:var(--sub)"></div>
-<div id="pst" style="font-size:12px;color:var(--sub)"></div></div></div>
-
 <div id="cfo" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:30;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:20px;width:100%;max-width:360px;box-sizing:border-box"><div style="font-weight:700;font-size:17px;margin-bottom:10px">確認</div><div id="cfm" style="font-size:15px;line-height:1.5;margin-bottom:18px"></div><div class="row"><button id="cfn" class="big" style="padding:14px;font-size:16px">キャンセル</button><button id="cfy" class="big neg" style="padding:14px;font-size:16px">削除して取り込む</button></div></div></div>
-<div id="ts" style="display:none;position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:var(--ac);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;text-align:center;max-width:86%"></div>
-<div id="mu"><div><div id="sv" style="font-size:12px;color:var(--sub);text-align:center">保存先を確認中…</div><button id="mim">インポート</button><button id="mex">エクスポート</button><button id="mcv">CSVファイル出力</button><button id="mst">画面設定</button><button id="mgd">Googleドライブ</button><button id="mx" style="color:var(--sub)">閉じる</button></div></div>
+<div id="ts" style="display:none;position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ac);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;text-align:center;max-width:86%"></div>
+<span id="sync" hidden></span><span id="sv" hidden></span>
+<div id="set" class="ov"><div class="shead">設定</div><div class="form">
+<button class="sbtn initbtn" id="initBtn" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div></button>
+<button class="sbtn initbtn" id="dispBtn" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">金額の文字サイズ</span><span class="iv" id="dv1"></span></div><div class="irow"><span class="ik">利益の色</span><span class="iv" id="dv2"></span></div><div class="irow"><span class="ik">損失の色</span><span class="iv" id="dv3"></span></div></button>
+<button class="sbtn" id="mim">インポート<small>ファイルから収支データを取り込み、現在のデータをすべて置き換えます</small></button>
+<button class="sbtn" id="mex">エクスポート<small>収支データをマイ収支の形式でファイルに書き出します</small></button>
+<button class="sbtn" id="mcv">CSVファイル出力<small>収支データを日付,信用,現物のCSV形式でファイルに書き出します</small></button>
+<label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
+</div><div class="bar"><button id="sback">戻る</button></div></div>
+<div id="init" class="ov"><div class="shead">初期設定</div><div class="form">
+<label class="f fh">Googleアカウント<small>（ドライブ連携用のメールアドレス）</small></label><input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
+<div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、ドライブには接続できません。</div>
+<label class="f"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
+<div class="hint" id="rdlast"></div>
+</div><div class="bar"><button id="iback">戻る</button></div></div>
 
-<div id="F" class="scr"><div class="hd"><button id="fbk">‹ 戻る</button><b id="ftl"></b><span style="width:60px"></span></div>
-<div class="body"><div id="fn" style="font-size:13px;color:var(--sub);white-space:pre-line"></div><textarea id="ft" spellcheck="false"></textarea><div id="fm" style="min-height:18px;font-size:13px"></div>
+<div id="F" class="ov"><div class="shead" id="ftl"></div>
+<div class="form body"><div id="fn" style="font-size:13px;color:var(--sub);white-space:pre-line"></div><textarea id="ft" spellcheck="false"></textarea><div id="fm" style="min-height:18px;font-size:13px"></div>
 <div class="row" id="fe"><button class="big pri" id="fs">ファイル保存</button><button class="big" id="fc">コピー</button></div>
 <div class="row" id="fi" style="flex-wrap:wrap"><button class="big" id="ff">ファイル選択</button><button class="big pri" id="fgo">取り込み</button><button class="big" id="fpst" style="flex-basis:100%;padding:14px;font-size:16px">クリップボードから貼り付け</button></div>
 <input type="file" id="fp" accept=".csv,.txt,text/csv,text/plain" style="display:none">
-</div></div>
+</div><div class="bar"><button id="fbk">戻る</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id),p=n=>String(n).padStart(2,'0');
@@ -164,6 +193,7 @@ function applySt(){
  const r=document.documentElement.style;
  r.setProperty('--za',zf());r.setProperty('--pos',st.pc);r.setProperty('--neg',st.lc);r.setProperty('--posa',hexA(st.pc,.4));r.setProperty('--nega',hexA(st.lc,.4));
  try{localStorage.setItem('shuushi:st',JSON.stringify(st))}catch(e){}
+ updDisp();
 }
 function stDraw(){
  $('sdv').textContent='この端末（'+devKey.replace('-','・').replace('@',' @')+'）だけの設定として保存します。ほかの端末には影響しません。';
@@ -201,7 +231,7 @@ function panel(){
  $('pg').innerHTML=`現物 <b class="${c(v.g)}">${f(v.g)}</b>`;
 }
 function mark(){document.querySelectorAll('.c.s').forEach(e=>e.classList.remove('s'));const e=document.querySelector(`.c[data-d="${sel}"]`);if(e)e.classList.add('s')}
-function goA(ym){show('A');build();if(ym)toMonth(ym);panel()}
+function goA(ym){ov(null);show('A');build();if(ym)toMonth(ym);panel()}
 let ymCur='',pyY=0;
 function ymDraw(){
  $('yl').textContent=pyY+'年';let h='';
@@ -236,7 +266,7 @@ $('bs').onclick=()=>{
  store();sel=d;goA(d.slice(0,7));
 };
 $('bx').onclick=()=>{delete data[sel];delete data[$('bd').value];store();goA(sel.slice(0,7))};
-const mu=$('mu'),cl=()=>mu.style.display='none',msg=t=>$('fm').textContent=t;
+const cl=()=>{},msg=t=>$('fm').textContent=t;
 let io='e';
 const csv=()=>'日付,信用,現物\n'+Object.keys(data).sort().map(d=>[d,data[d].m==null?'':data[d].m,data[d].g==null?'':data[d].g].join(',')).join('\n');
 const dump=()=>{let n=0;const o=['dumpVersion=1'];Object.keys(data).sort().forEach(d=>{const t=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));[['g','現物'],['m','信用']].forEach(([k,nm])=>{const v=data[d][k];if(v!=null)o.push((++n)+','+t+','+v.toFixed(1)+',,'+nm)})});return o.join('\n')+'\n'};
@@ -245,10 +275,9 @@ function ioOpen(m){
  $('ftl').textContent=m==='e'?'エクスポート':m==='c'?'CSVファイル出力':'インポート';
  $('fn').textContent=m==='e'?'マイ収支と同じ形式でファイル出力します。\nファイルは「このiPhone内」の「Chrome」フォルダに保存されます。':m==='c'?'日付,信用,現物 のCSV形式でファイル出力します。\nファイルは「このiPhone内」の「Chrome」フォルダに保存されます。':'ファイルを選択するか、CSVを貼り付けてください。\n本アプリでエクスポートしたファイル、CSVファイル出力したファイル、マイ収支で出力したファイルを読み込めます。\n既存のデータはすべて置き換わります。';
  $('ft').value=m==='e'?dump():m==='c'?csv():'';$('ft').readOnly=e;$('ft').placeholder=e?'':'ここにCSVを貼り付け';
- $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');show('F');
+ $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');ov('F');
 }
-$('tin').onclick=()=>{sel=today();goA(sel.slice(0,7))};$('tan').onclick=()=>show('C');$('tst').onclick=()=>mu.style.display='flex';
-mu.onclick=e=>{if(e.target===mu||e.target.id==='mx')cl()};
+$('tin').onclick=()=>{sel=today();goA(sel.slice(0,7))};$('tan').onclick=()=>show('C');$('tst').onclick=()=>{updInit();updDisp();ov('set')};
 // ---- Googleドライブ同期（マイドライブ / WebApp / shuushi / 収支データ.dat）
 const CLIENT_ID="456676041228-c3u25urlk3a7ej8hi5u7omiihu9j292l.apps.googleusercontent.com";
 const SCOPE="https://www.googleapis.com/auth/drive.file";
@@ -260,8 +289,8 @@ let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileI
 let savedAt=+ls("shuushi:savedAt")||0;
 function localSave(){ls("shuushi:data",JSON.stringify(data));ls("shuushi:savedAt",String(savedAt))}
 function touch(){savedAt=Date.now();localSave();sched()}
-const SMAP={off:["Googleドライブに未接続です","接続"],expired:["Googleドライブの接続が切れました","再接続"],loginfail:["Googleドライブにログインできませんでした","再接続"],syncfail:["Googleドライブと同期できませんでした","再試行"],readfail:["Googleドライブのデータを読み込めませんでした","再試行"]};
-const STXT={off:"未接続",expired:"接続切れ",loginfail:"ログイン失敗",syncfail:"同期失敗",readfail:"読み込み失敗",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
+const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
+const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("show",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}}
 const PG=[8,35,60,90,100];
 let ldT=0;
@@ -283,9 +312,7 @@ async function login(silent){
   ecb=e=>rej({code:(e&&e.type)||"login_failed"});
   const o={prompt:(silent&&acct)?"none":""};if(acct)o.hint=acct;tc.requestAccessToken(o)})}
 function derr(e){const c=e&&e.code;
-  return c==="need_login"?"expired":
-  (c==="gis_unavailable"||c==="scope_denied"||c==="popup_closed"||c==="popup_failed_to_open"||c==="access_denied"||c==="login_failed")?"loginfail":
-  "syncfail"}
+  return c==="need_login"?"expired":c==="gis_unavailable"?"gisfail":(c==="scope_denied"||c==="access_denied")?"denied":(c==="popup_closed"||c==="popup_failed_to_open"||c==="login_failed")?"loginfail":"syncfail"}
 async function gf(url,opt){
   if(!hasTok())throw {code:"need_login"};
   const o=Object.assign({},opt);o.headers=Object.assign({Authorization:"Bearer "+tok},(opt&&opt.headers)||{});
@@ -383,34 +410,41 @@ function redirectLogin(){
 function startDrive(){
   dstat("off");
   if(hasTok()){connect(true,false);return}
-  if(ls("shuushi:rdp")==="1"){ls("shuushi:rdp",null);ls("shuushi:auto","");ls("shuushi:rdlast","失敗（Googleの画面から戻れませんでした。リダイレクトURIの設定を確認してください。自動接続をオフにしました）")}
+  if(ls("shuushi:rdp")==="1"){ls("shuushi:rdp",null);ls("shuushi:auto","");ls("shuushi:rdlast","Googleの画面から戻れませんでした（リダイレクトURIの設定を確認してください）。自動接続をオフにしました")}
   else if(autoOn()&&(acct||wasConn())&&canAuto()){redirectLogin();return}
   if(acct||wasConn())connect(true,false)}
-function fillG(){$("acct").value=acct;$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
+function fillInit(){$("acct").value=acct;$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
 $("sbtn").onclick=()=>connect(false,false);
-$("gcon").onclick=()=>connect(false,false);
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("shuushi:acct",acct);
   tok=null;tokExp=0;ls("shuushi:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
   dstat("off");if(acct)arm();toast(acct?"アカウントを設定しました":"アカウントを解除しました")};
-$("autoR").onchange=()=>{ls("shuushi:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("shuushi:rdp",null);ls("shuushi:rdt",null)}toast($("autoR").checked?"次に開いたときから自動接続します":"自動接続をやめました")};
-$("mgd").onclick=()=>{cl();fillG();show("G")};
-$("gbk").onclick=()=>goA(sel.slice(0,7));
+$("autoR").onchange=()=>{ls("shuushi:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("shuushi:rdp",null);ls("shuushi:rdt",null)}toast($("autoR").checked?"次に開いた時から自動接続します":"自動接続をやめました")};
 async function reqPersist(){
   let t;
   try{
-    if(!(navigator.storage&&navigator.storage.persist)){t="このブラウザでは対応していません"}
+    if(!(navigator.storage&&navigator.storage.persist)){t="このブラウザでは非対応です"}
     else{let pp=navigator.storage.persisted?await navigator.storage.persisted():false;if(!pp)pp=await navigator.storage.persist();
       t=pp?"有効（ブラウザが自動では消さない設定です）":"未許可（ホーム画面に追加して使うと許可されやすくなります）"}
   }catch(e){t="確認できませんでした"}
-  $("pst").textContent="端末の保存領域: "+t}
+  $("pst").textContent=t}
+const OVS=["set","init","H","F"];
+function ov(id){OVS.forEach(x=>$(x).classList.toggle("show",x===id))}
+function updInit(){const e=$("iv1"),u=!acct;e.textContent=u?"⚠ 未設定":acct;e.className="iv"+(u?" unset":"");$("initBtn").className="sbtn initbtn"+(u?" warn":"")}
+const FSL=["標準","大","特大"];
+const chip=c=>'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+';vertical-align:-3px"></i>';
+function updDisp(){$("dv1").textContent=FSL[st.af]||"標準";$("dv2").innerHTML=chip(st.pc);$("dv3").innerHTML=chip(st.lc)}
+$("sback").onclick=()=>ov(null);
+$("initBtn").onclick=()=>{fillInit();ov("init")};
+$("iback").onclick=()=>{ov("set");updInit()};
+$("acct").addEventListener("change",updInit);
 
-$('mst').onclick=()=>{cl();stDraw();show('H')};
-$('hbk').onclick=()=>goA(sel.slice(0,7));
+$('dispBtn').onclick=()=>{stDraw();ov('H')};
+$('hbk').onclick=()=>{ov('set');updDisp()};
 $('sfs').onclick=e=>{const b=e.target.closest('button[data-fs]');if(b)setSt('af',+b.dataset.fs)};
 $('spc').onclick=$('slc').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setSt(b.dataset.k,b.dataset.c)};
 $('mex').onclick=()=>ioOpen('e');$('mcv').onclick=()=>ioOpen('c');$('mim').onclick=()=>ioOpen('i');
 $('fpst').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){msg('クリップボードが空です');return}$('ft').value=t;msg('貼り付けました。内容を確認して「取り込み」を押してください')}catch(e){msg('貼り付けできませんでした。テキスト欄を長押しして貼り付けてください')}};
-$('fbk').onclick=()=>goA(sel.slice(0,7));
+$('fbk').onclick=()=>ov('set');
 $('fc').onclick=async()=>{
  const t=$('ft').value;
  try{await navigator.clipboard.writeText(t);msg('コピーしました')}
@@ -574,6 +608,7 @@ function pinchInit(sc){
 applySt();
 build();panel();toMonth(today().slice(0,7));
 loadTok();handleReturn();
+updInit();
 startDrive();
 if(!redirecting)reqPersist();
 </script></body></html>
