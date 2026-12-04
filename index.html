@@ -49,9 +49,11 @@ label.fh small{font-weight:400;font-size:12px;color:var(--sub);margin-left:6px}
 #load.show{display:flex}
 .pg{width:60%;height:6px;background:#333;border-radius:3px;overflow:hidden}
 .pg i{display:block;height:100%;width:0;background:#f5c542;transition:width .3s}
+*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto 54dvh 1fr}
-#srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#3d2f00;color:#ffd60a;font-size:13px;max-height:0;overflow:hidden;padding:0 12px}#srow.show{max-height:64px;padding:6px 12px}#srow button{padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}
+#srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);color:var(--sub);font-size:13px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-bottom:1px solid var(--ln)}#srow.warn{color:#ffd60a;border-bottom-color:#3d2f00}#srow button{display:none;padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}#srow.warn button{display:block}
 #cal{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .mo{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;flex:none}
@@ -295,7 +297,7 @@ function localSave(){ls("shuushi:data",JSON.stringify(data));ls("shuushi:savedAt
 function touch(){savedAt=Date.now();localSave();sched()}
 const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
 const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
-function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("show",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}}
+function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
 function prog(n,t){const q=PG[n];$("pgi").style.width=q+"%";$("lt").textContent=t+" "+q+"%"}
 const hasTok=()=>tok&&Date.now()<tokExp-30000;
@@ -610,6 +612,7 @@ function pinchInit(sc){
 }
 applySt();
 build();panel();toMonth(today().slice(0,7));
+document.addEventListener('contextmenu',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});
 loadTok();handleReturn();
 updInit();
 startDrive();
