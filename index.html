@@ -51,13 +51,16 @@ label.fh small{font-weight:400;font-size:12px;color:var(--sub);margin-left:6px}
 .pg i{display:block;height:100%;width:0;background:#f5c542;transition:width .3s}
 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.fh3{font-weight:800;color:var(--tx);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--ac);margin:12px 0 4px}
+.tks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto 54dvh 1fr}
 #srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);color:var(--sub);font-size:13px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-bottom:1px solid var(--ln)}#srow.warn{color:#ffd60a;border-bottom-color:#3d2f00}#srow button{display:none;padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}#srow.warn button{display:block}
 #cal{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .mo{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;flex:none}
-.mh b{font-size:22px}.mh span{font-size:calc(15px*var(--za,1))}.mr{display:flex;align-items:center;gap:10px}.ym{position:relative;display:inline-flex;align-items:baseline;gap:5px;margin:0;font-size:inherit;color:inherit}.ym input{position:absolute;inset:0;width:100%;height:100%;opacity:0}.ym em{font-style:normal;font-size:13px;color:var(--sub)}.ymb{background:var(--bg2);padding:5px 10px 5px 14px;display:inline-flex;align-items:center;gap:6px;color:inherit;border-radius:20px;border:1px solid var(--ln)}.ymb b{font-size:20px}.ymb:active{opacity:.6}.ymb em{font-style:normal;font-size:15px;line-height:1;color:var(--ac)}.mv{background:none;padding:6px;color:#fff;line-height:0;border-radius:8px}.tdy{background:none;padding:4px 6px;color:#fff;border-radius:8px;line-height:0}
+.mh b{font-size:22px}.mh span{font-size:calc(15px*var(--za,1));white-space:nowrap}.mr{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}.ym{position:relative;display:inline-flex;align-items:baseline;gap:5px;margin:0;font-size:inherit;color:inherit}.ym input{position:absolute;inset:0;width:100%;height:100%;opacity:0}.ym em{font-style:normal;font-size:13px;color:var(--sub)}.ymb{flex:none;white-space:nowrap;background:var(--bg2);padding:5px 10px 5px 14px;display:inline-flex;align-items:center;gap:6px;color:inherit;border-radius:20px;border:1px solid var(--ln)}.ymb b{font-size:20px}.ymb:active{opacity:.6}.ymb em{font-style:normal;font-size:15px;line-height:1;color:var(--ac)}.mv{background:none;padding:6px;color:#fff;line-height:0;border-radius:8px}.tdy{background:none;padding:4px 6px;color:#fff;border-radius:8px;line-height:0}
 .wd,.g{display:grid;grid-template-columns:repeat(7,1fr)}
 .wd{flex:none;text-align:center;font-size:13px;color:var(--sub);padding-bottom:2px}
 .g{flex:1;grid-template-rows:repeat(6,1fr);min-height:0}
@@ -124,10 +127,10 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 
 <div id="tb"><button id="tin" class="on">入力</button><button id="tan">分析</button><button id="tst">設定</button></div>
 <div id="H" class="ov"><div class="shead">画面設定</div>
-<div class="form" style="display:flex;flex-direction:column;gap:16px"><div id="sdv" style="font-size:13px;color:var(--sub)"></div><div><label>金額の文字サイズ</label><div id="sfs" class="row"></div></div>
-<div><label>利益の色</label><div id="spc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
-<div><label>損失の色</label><div id="slc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
-<div><label>プレビュー</label><div id="spv" style="font-size:22px;font-weight:700"></div></div></div><div class="bar"><button id="hbk">戻る</button></div></div>
+<div class="form" style="display:flex;flex-direction:column;gap:16px"><div id="sdv" style="font-size:13px;color:var(--sub)"></div><div><label class="fh3">金額の文字サイズ　<span id="sfl" style="color:var(--ac)"></span></label><input type="range" id="sfz" min="0" max="5" step="1" value="0"><div class="tks"><span>標準</span><span>最大</span></div></div>
+<div><label class="fh3">利益の色</label><div id="spc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
+<div><label class="fh3">損失の色</label><div id="slc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
+<div><label>プレビュー</label><div id="spv" style="font-size:calc(22px*var(--za,1));font-weight:700"></div></div></div><div class="bar"><button id="hbk">戻る</button></div></div>
 
 <div id="load"><div id="lt">データを読み込み中…</div><div class="pg"><i id="pgi"></i></div></div>
 <div id="ymo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:25;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:16px;width:100%;max-width:340px;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><button id="yp" class="mv" aria-label="前年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="yl" style="font-size:20px"></b><button id="yn" class="mv" aria-label="翻年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="yg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="yc" style="flex:1;background:var(--bg);padding:12px;font-size:15px">キャンセル</button><button id="yt" aria-label="本日へ" style="background:var(--bg);padding:10px 18px;color:#fff;line-height:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div></div>
@@ -188,7 +191,7 @@ function isHol(ds){
  let q=addD(t,-1);while(baseH(q)){if(q.getDay()===0)return true;q=addD(q,-1)}
  return false;
 }
-const FZ=[1,1.15,1.3],zf=()=>FZ[st.af]||1;
+const FZ=[1,1.15,1.3,1.45,1.6,1.75],zf=()=>FZ[st.af]||1;
 const PAL=['#4da3ff','#0a84ff','#64d2ff','#5e5ce6','#30d158','#7fd9a0','#a8e063','#00c7be','#ffd60a','#ff9f0a','#ff6b61','#ff453a','#ff375f','#ff8fb1','#bf5af2','#f2f2f7'];
 let st={af:null,pc:'#4da3ff',lc:'#ff6b61'},stDirty=false,stAll={};
 const devKey=(/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android':/Windows/.test(navigator.userAgent)?'Windows':/Mac/.test(navigator.userAgent)?'Mac':'Other')+'-'+Math.min(screen.width,screen.height)+'x'+Math.max(screen.width,screen.height)+'@'+(window.devicePixelRatio||1);
@@ -203,7 +206,7 @@ function applySt(){
 }
 function stDraw(){
  $('sdv').textContent='この端末（'+devKey.replace('-','・').replace('@',' @')+'）だけの設定として保存します。ほかの端末には影響しません。';
- $('sfs').innerHTML=['標準','大','特大'].map((t,i)=>'<button data-fs="'+i+'" style="'+(i===st.af?'background:var(--ac);color:#fff;':'')+'">'+t+'</button>').join('');
+ $('sfz').value=st.af;$('sfl').textContent=FSL[st.af]||'標準';
  const sw=k=>PAL.map(c=>'<button data-k="'+k+'" data-c="'+c+'" style="background:'+c+';width:100%;aspect-ratio:1;border-radius:10px;padding:0;border:3px solid '+(st[k]===c?'#fff':'transparent')+'"></button>').join('');
  $('spc').innerHTML=sw('pc');$('slc').innerHTML=sw('lc');
  $('spv').innerHTML='<span style="color:'+st.pc+'">+12,345</span>　<span style="color:'+st.lc+'">-6,789</span>';
@@ -431,7 +434,7 @@ async function reqPersist(){
 const OVS=["set","init","H","F"];
 function ov(id){OVS.forEach(x=>$(x).classList.toggle("show",x===id))}
 function updInit(){const e=$("iv1"),u=!acct;e.textContent=u?"⚠ 未設定":acct;e.className="iv"+(u?" unset":"");$("initBtn").className="sbtn initbtn"+(u?" warn":"")}
-const FSL=["標準","大","特大"];
+const FSL=["標準","大","特大","超特大","超々特大","最大"];
 const chip=c=>'<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+';vertical-align:-3px"></i>';
 function updDisp(){$("dv1").textContent=FSL[st.af]||"標準";$("dv2").innerHTML=chip(st.pc);$("dv3").innerHTML=chip(st.lc)}
 $("sback").onclick=()=>ov(null);
@@ -441,7 +444,7 @@ $("acct").addEventListener("change",updInit);
 
 $('dispBtn').onclick=()=>{stDraw();ov('H')};
 $('hbk').onclick=()=>{ov('set');updDisp()};
-$('sfs').onclick=e=>{const b=e.target.closest('button[data-fs]');if(b)setSt('af',+b.dataset.fs)};
+$('sfz').oninput=e=>setSt('af',+e.target.value);
 $('spc').onclick=$('slc').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setSt(b.dataset.k,b.dataset.c)};
 $('mex').onclick=()=>ioOpen('e');$('mcv').onclick=()=>ioOpen('c');$('mim').onclick=()=>ioOpen('i');
 $('fpst').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){msg('クリップボードが空です');return}$('ft').value=t;msg('貼り付けました。内容を確認して「取り込み」を押してください')}catch(e){msg('貼り付けできませんでした。テキスト欄を長押しして貼り付けてください')}};
