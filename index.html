@@ -30,7 +30,7 @@ button{font:inherit;color:var(--tx);background:var(--bg2);border:0;border-radius
 .ov .bar{order:2;display:flex;gap:8px;padding:0 12px;height:78px;box-sizing:border-box;align-items:center;border-top:1px solid var(--ln)}
 .ov .bar button{flex:1;height:54px;padding:0;border-radius:8px;border:1px solid var(--ln);background:#161616;color:var(--tx);font-size:16px}
 .shead{padding:10px;font-size:16px;color:var(--sub);text-align:center}
-input[type=email]{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
+input[type=email],input[type=password]{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
 label.f{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
 label.fh{font-weight:800;font-size:17px;color:var(--tx);margin-top:16px}
 label.fh small{font-weight:400;font-size:12px;color:var(--sub);margin-left:6px}
@@ -58,6 +58,8 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:12px 0 4px}
 .li .pd.bp::before,.li .pd.bn::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:5px;border-radius:3px;background:linear-gradient(90deg,var(--ca) 0 1.5px,var(--cb) 1.5px 3.5px,var(--ca) 3.5px 5px)}
 .li .pd.bp{--ca:var(--posa);--cb:var(--pos)}.li .pd.bn{--ca:var(--nega);--cb:var(--neg)}
 .li.h>:first-child{padding-left:12px}
+.fk{display:none;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;letter-spacing:.5px;color:#ffd60a;border:1.5px solid #ffd60a;border-radius:5px;padding:2px 5px;text-align:center;flex:none}
+html.fake .fk{display:inline-block}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto 54dvh 1fr}
 #srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);color:var(--sub);font-size:13px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-bottom:1px solid var(--ln)}#srow.warn{color:#ffd60a;border-bottom-color:#3d2f00}#srow button{display:none;padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}#srow.warn button{display:block}
@@ -95,7 +97,7 @@ input[type=text],input[type=date]{width:100%;box-sizing:border-box;font-size:20p
 /* D */
 #dl{flex:1;overflow-y:auto;min-height:0;padding-bottom:80px}
 .li{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;gap:4px;padding:9px 10px;border-bottom:1px solid var(--ln);font-size:13px;text-align:right}
-.li :first-child{text-align:left}.li:not(.h)>:first-child{font-size:15px}.li:not(.h)>:not(:first-child){font-size:calc(13px*var(--za,1))}.li.h{color:var(--sub);font-size:13px;position:sticky;top:0;background:var(--bg)}
+.li :first-child{text-align:left}.li:not(.h)>:first-child{font-size:15px}.li:not(.h)>:not(:first-child){font-size:calc(13px*var(--za,1))}.li.h{color:var(--sub);font-size:13px;position:sticky;top:0;z-index:3;background:var(--bg)}
 #cb{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:600;padding:12px 26px;border-radius:26px}
 /* E */
 #cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}
@@ -112,7 +114,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div id="pn"><div id="pbox"><div id="pd"></div><div id="pt"></div><div class="r"><span id="pm"></span><span id="pg"></span></div></div>
 <button id="add" aria-label="追加"><svg viewBox="0 0 44 44" width="44" height="44" style="display:block"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 13v18M13 22h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div></div>
 
-<div id="B" class="scr"><div class="hd"><button id="bb">‹ 戻る</button><b>収支入力</b><span style="width:60px"></span></div>
+<div id="B" class="scr"><div class="hd"><button id="bb">‹ 戻る</button><b>収支入力</b><span style="width:60px;display:flex;justify-content:flex-end"><i class="fk">FAKE<br>DATA</i></span></div>
 <div class="body"><div><label>日付</label><input type="date" id="bd"></div>
 <div><label>信用(円)</label><div class="row"><input type="text" id="bm" inputmode="decimal" placeholder="未入力"><button class="pm" data-t="bm">±</button></div></div>
 <div><label>現物(円)</label><div class="row"><input type="text" id="bg" inputmode="decimal" placeholder="未入力"><button class="pm" data-t="bg">±</button></div></div>
@@ -123,10 +125,10 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div class="chk"><label><input type="checkbox" id="cm" checked> 信用</label><label><input type="checkbox" id="cg" checked> 現物</label></div>
 <button class="big pri" data-md="a">全期間</button><button class="big pri" data-md="y">年別</button><button class="big pri" data-md="m">月別</button><button class="big pri" data-md="d">日別</button><button class="big pri" data-md="w">曜日別</button></div></div>
 
-<div id="D" class="scr"><div class="hd"><button id="dbk">‹ 戻る</button><b id="dt"></b><span style="width:60px"></span></div>
+<div id="D" class="scr"><div class="hd"><button id="dbk">‹ 戻る</button><b id="dt"></b><span style="width:60px;display:flex;justify-content:flex-end"><i class="fk">FAKE<br>DATA</i></span></div>
 <div id="dl"></div><button id="cb">チャート</button></div>
 
-<div id="E" class="scr"><div class="hd"><button id="ebk">‹ 戻る</button><b id="et"></b><span style="width:60px"></span></div>
+<div id="E" class="scr"><div class="hd"><button id="ebk">‹ 戻る</button><b id="et"></b><span style="width:60px;display:flex;justify-content:flex-end"><i class="fk">FAKE<br>DATA</i></span></div>
 <div class="lg"><span><b style="background:var(--posa)"></b>利益</span><span><b style="background:var(--nega)"></b>損失</span><span><b style="background:linear-gradient(90deg,var(--pos) 50%,var(--neg) 50%)"></b>差額</span><span id="lgt"><b style="background:var(--tot)"></b>総合計(折れ線)</span></div>
 <div id="cw"></div></div>
 
@@ -135,7 +137,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div class="form" style="display:flex;flex-direction:column;gap:16px"><div><label class="fh3">金額の文字サイズ　<span id="sfl" style="color:var(--ac)"></span></label><input type="range" id="sfz" min="0" max="5" step="1" value="0"><div class="tks"><span>標準</span><span>最大</span></div></div>
 <div><label class="fh3">利益の色</label><div id="spc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
 <div><label class="fh3">損失の色</label><div id="slc" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div></div>
-<div><label>プレビュー</label><div id="spv" style="font-size:calc(22px*var(--za,1));font-weight:700"></div></div></div><div class="bar"><button id="hbk">戻る</button></div></div>
+<div><label>プレビュー</label><div id="spv" style="font-size:calc(22px*var(--za,1));font-weight:700"></div></div><div><label class="fh3">フェイクデータ切替コード</label><input type="password" id="fcd" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0から始まる4桁（未設定）"><div class="hint">収支入力でこの4桁を入力して保存すると、フェイクデータの表示に切り替わります。もう一度入力すると解除します。</div></div></div><div class="bar"><button id="hbk">戻る</button></div></div>
 
 <div id="load"><div id="lt">データを読み込み中…</div><div class="pg"><i id="pgi"></i></div></div>
 <div id="ymo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:25;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:16px;width:100%;max-width:340px;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><button id="yp" class="mv" aria-label="前年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="yl" style="font-size:20px"></b><button id="yn" class="mv" aria-label="翻年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="yg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="yc" style="flex:1;background:var(--bg);padding:12px;font-size:15px">キャンセル</button><button id="yt" aria-label="本日へ" style="background:var(--bg);padding:10px 18px;color:#fff;line-height:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div></div>
@@ -210,7 +212,7 @@ function applySt(){
  updDisp();
 }
 function stDraw(){
- $('sfz').value=st.af;$('sfl').textContent=FSL[st.af]||'標準';
+ $('sfz').value=st.af;$('fcd').value=st.fc||'';$('sfl').textContent=FSL[st.af]||'標準';
  const sw=k=>PAL.map(c=>'<button data-k="'+k+'" data-c="'+c+'" style="background:'+c+';width:100%;aspect-ratio:1;border-radius:10px;padding:0;border:3px solid '+(st[k]===c?'#fff':'transparent')+'"></button>').join('');
  $('spc').innerHTML=sw('pc');$('slc').innerHTML=sw('lc');
  $('spv').innerHTML='<span style="color:'+st.pc+'">+12,345</span>　<span style="color:'+st.lc+'">-6,789</span>';
@@ -232,7 +234,7 @@ function build(){
    cells+=`<div class="c${ds===today()?' t':''}${ds===sel?' s':''}" data-d="${ds}"><i class="${dow===0||isHol(ds)?'sun':dow===6?'sat':''}">${day}</i><s class="${c(t)}">${t==null?'':f(t)}</s></div>`;
   }
   for(let k=d.getDay()+last,j2=1;k<42;k++,j2++)cells+=oc(new Date(y,m+1,j2));
-  h.push(`<section class="mo" data-ym="${ym}"><div class="mh"><button class="ymb" data-ym="${ym}"><b>${y}年${m+1}月</b><em>▾</em></button><div class="mr"><span class="${c(mt)}">月計 ${any?f(mt):'-'}</span><button class="tdy" aria-label="本日へ"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div><div class="wd">${[...wd].map(x=>`<span>${x}</span>`).join('')}</div><div class="g" style="grid-template-rows:repeat(6,1fr)">${cells}</div></section>`);
+  h.push(`<section class="mo" data-ym="${ym}"><div class="mh"><div style="display:flex;align-items:center;gap:8px;min-width:0"><button class="ymb" data-ym="${ym}"><b>${y}年${m+1}月</b><em>▾</em></button><i class="fk">FAKE<br>DATA</i></div><div class="mr"><span class="${c(mt)}">月計 ${any?f(mt):'-'}</span><button class="tdy" aria-label="本日へ"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div><div class="wd">${[...wd].map(x=>`<span>${x}</span>`).join('')}</div><div class="g" style="grid-template-rows:repeat(6,1fr)">${cells}</div></section>`);
  }
  $('cal').innerHTML=h.join('');
 }
@@ -275,6 +277,7 @@ $('bb').onclick=()=>goA(sel.slice(0,7));
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);let s=i.value.trim();i.value=s.startsWith('-')?s.slice(1):'-'+s});
 const num=s=>{s=s.replace(/[,，\s]/g,'').replace('−','-');if(s===''||s==='-')return null;const n=Math.round(parseFloat(s));return isNaN(n)?null:n};
 $('bs').onclick=()=>{
+ if(/^0\d{3}$/.test(st.fc||'')&&($('bd').value||today())===today()&&($('bm').value.trim()===st.fc||$('bg').value.trim()===st.fc)){toggleFake();return}
  const d=$('bd').value||today(),m=num($('bm').value),g=num($('bg').value);
  if(d!==sel)delete data[sel];
  if(m==null&&g==null)delete data[d];else data[d]={m,g};
@@ -285,10 +288,33 @@ const cl=()=>{},msg=t=>$('fm').textContent=t;
 let io='e';
 const csv=()=>'日付,信用,現物\n'+Object.keys(data).sort().map(d=>[d,data[d].m==null?'':data[d].m,data[d].g==null?'':data[d].g].join(',')).join('\n');
 const dump=()=>{let n=0;const o=['dumpVersion=1'];Object.keys(data).sort().forEach(d=>{const t=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));[['g','現物'],['m','信用']].forEach(([k,nm])=>{const v=data[d][k];if(v!=null)o.push((++n)+','+t+','+v.toFixed(1)+',,'+nm)})});return o.join('\n')+'\n'};
+
+function makeFake(){
+ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const amt=()=>(Math.random()<0.58?1:-1)*rnd(3,200)*100;
+ const out={},ks=Object.keys(realData||{}).sort(),end=new Date();
+ let start=new Date(end.getFullYear(),end.getMonth()-20,1);
+ if(ks.length){const k=ks[0];start=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))}
+ for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+  const w=d.getDay();if(w===0||w===6||Math.random()>0.7)continue;
+  const k=Math.random();let m=null,g=null;
+  if(k<0.55)m=amt();else if(k<0.8)g=amt();else{m=amt();g=amt()}
+  if(Math.random()<0.06){if(m!=null)m=(m<0?-1:1)*rnd(200,490)*100;else g=(g<0?-1:1)*rnd(200,490)*100}
+  out[iso(d)]={m,g};
+ }
+ return out;
+}
+function toggleFake(){
+ if(!fake){realData=data;data=makeFake();fake=true;document.documentElement.classList.add('fake')}
+ else{data=realData;realData=null;fake=false;document.documentElement.classList.remove('fake')}
+ goA(sel.slice(0,7));
+ if(!fake&&driveOK)pull();
+}
 function ioOpen(m){
+ if(fake){toast('FAKE DATA中は使えません');return}
  io=m;cl();const e=m!=='i';
  $('ftl').textContent=m==='e'?'エクスポート':m==='c'?'CSVファイル出力':'インポート';
- $('fn').textContent=m==='e'?'マイ収支と同じ形式でファイル出力します。\nファイルは保存先は、共有メニューで選べます。':m==='c'?'日付,信用,現物 のCSV形式でファイル出力します。\nファイルは保存先は、共有メニューで選べます。':'ファイルを選択するか、CSVを貼り付けてください。\n本アプリでエクスポートしたファイル、CSVファイル出力したファイル、マイ収支で出力したファイルを読み込めます。\n既存のデータはすべて置き換わります。';
+ $('fn').textContent=m==='e'?'マイ収支と同じ形式でファイル出力します。\n保存先は、共有メニューで選べます。':m==='c'?'日付,信用,現物 のCSV形式でファイル出力します。\n保存先は、共有メニューで選べます。':'ファイルを選択するか、CSVを貼り付けてください。\n本アプリでエクスポートしたファイル、CSVファイル出力したファイル、マイ収支で出力したファイルを読み込めます。\n既存のデータはすべて置き換わります。';
  $('ft').value=m==='e'?dump():m==='c'?csv():'';$('ft').readOnly=e;$('ft').placeholder=e?'':'ここにCSVを貼り付け';
  $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');ov('F');
 }
@@ -302,8 +328,9 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 let acct=ls("shuushi:acct")||"";
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
 let savedAt=+ls("shuushi:savedAt")||0;
-function localSave(){ls("shuushi:data",JSON.stringify(data));ls("shuushi:savedAt",String(savedAt))}
-function touch(){savedAt=Date.now();localSave();sched()}
+let fake=false,realData=null;
+function localSave(){if(fake)return;ls("shuushi:data",JSON.stringify(data));ls("shuushi:savedAt",String(savedAt))}
+function touch(){if(fake)return;savedAt=Date.now();localSave();sched()}
 const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
 const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
@@ -353,15 +380,15 @@ async function writeFile(text){
 const pack=()=>({v:3,savedAt,d:data,s:Object.assign({},stAll,{[devKey]:st})});
 function parse(t){try{const o=JSON.parse(t);return o&&o.d&&typeof o.d==="object"?o:null}catch(e){return null}}
 function refreshUI(){if($("A").classList.contains("on")){build();panel();toMonth(sel.slice(0,7))}}
-function sched(){if(!driveOK)return;clearTimeout(tm);dstat("unsynced");tm=setTimeout(push,1500)}
+function sched(){if(!driveOK||fake)return;clearTimeout(tm);dstat("unsynced");tm=setTimeout(push,1500)}
 async function push(){
-  if(!driveOK)return;if(busy){again=true;return}
+  if(!driveOK||fake)return;if(busy){again=true;return}
   busy=true;dstat("syncing");
   try{await writeFile(JSON.stringify(pack()));dstat("synced")}
   catch(e){dstat(derr(e));if(e&&e.code==="need_login")arm()}
   busy=false;if(again){again=false;push()}}
 async function pull(){
-  if(pulling)return;pulling=true;dstat("syncing");
+  if(pulling||fake)return;pulling=true;dstat("syncing");
   $("load").classList.add("show");prog(0,"Googleドライブに接続中…");
   const guard=setTimeout(()=>$("load").classList.remove("show"),30000);
   try{
@@ -451,6 +478,8 @@ $("acct").addEventListener("change",updInit);
 $('dispBtn').onclick=()=>{stDraw();ov('H')};
 $('hbk').onclick=()=>{ov('set');updDisp()};
 $('sfz').oninput=e=>setSt('af',+e.target.value);
+$('fcd').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v==='')setSt('fc','');else if(/^0\d{3}$/.test(v))setSt('fc',v)};
+$('fcd').onchange=e=>{const v=e.target.value;if(v!==''&&!/^0\d{3}$/.test(v)){toast('0から始まる4桁の数字を入力してください');e.target.value=st.fc||''}};
 $('spc').onclick=$('slc').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setSt(b.dataset.k,b.dataset.c)};
 $('mex').onclick=()=>ioOpen('e');$('mcv').onclick=()=>ioOpen('c');$('mim').onclick=()=>ioOpen('i');
 $('fpst').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){msg('クリップボードが空です');return}$('ft').value=t;msg('貼り付けました。内容を確認して「取り込み」を押してください')}catch(e){msg('貼り付けできませんでした。テキスト欄を長押しして貼り付けてください')}};
@@ -478,6 +507,7 @@ const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTim
 const cvd=s=>/^\d{13}$/.test(s)?iso(new Date(+s)):/^\d{10}$/.test(s)?iso(new Date(+s*1000)):s;
 $('cfn').onclick=()=>$('cfo').style.display='none';
 $('fgo').onclick=()=>{
+ if(fake){msg('FAKE DATA中はインポートできません');return}
  let ok=0,bad=0;const nd={};
  $('ft').value.replace(/^\ufeff/,'').split(/\r?\n/).forEach(l=>{
   l=l.trim();if(!l)return;
