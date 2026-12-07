@@ -60,8 +60,9 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:12px 0 4px}
 .li.h>:first-child{padding-left:12px}
 .fk{display:none;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;letter-spacing:.5px;color:#ffd60a;border:1.5px solid #ffd60a;border-radius:5px;padding:2px 5px;text-align:center;flex:none}
 html.fake .fk{display:inline-block}
+#cmsg{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:70;display:none;max-width:80%;text-align:center;background:rgba(20,20,22,.94);color:#fff;border:1px solid #3a3a3c;border-radius:14px;padding:16px 24px;font-size:17px;font-weight:700;pointer-events:none}
 /* A */
-#A{display:none}#A.on{display:grid;grid-template-rows:auto 54dvh 1fr}
+#A{display:none}#A.on{display:grid;grid-template-rows:auto minmax(0,62fr) minmax(0,38fr)}
 #srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);color:var(--sub);font-size:13px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-bottom:1px solid var(--ln)}#srow.warn{color:#ffd60a;border-bottom-color:#3d2f00}#srow button{display:none;padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}#srow.warn button{display:block}
 #cal{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .mo{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
@@ -109,6 +110,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 #cin svg{pointer-events:none}
 </style></head><body>
 <div id="sbc"></div>
+<div id="cmsg"></div>
 
 <div id="A" class="scr on"><div id="srow"><span id="smsg"></span><button id="sbtn"></button></div><div id="cal"></div>
 <div id="pn"><div id="pbox"><div id="pd"></div><div id="pt"></div><div class="r"><span id="pm"></span><span id="pg"></span></div></div>
@@ -300,6 +302,7 @@ function makeFake(){
   const k=Math.random();let m=null,g=null;
   if(k<0.55)m=amt();else if(k<0.8)g=amt();else{m=amt();g=amt()}
   if(Math.random()<0.06){if(m!=null)m=(m<0?-1:1)*rnd(200,490)*100;else g=(g<0?-1:1)*rnd(200,490)*100}
+  if(Math.random()<0.015){const big=-rnd(1000,4000)*100;if(m!=null)m=big;else g=big}
   out[iso(d)]={m,g};
  }
  return out;
@@ -308,6 +311,7 @@ function toggleFake(){
  if(!fake){realData=data;data=makeFake();fake=true;document.documentElement.classList.add('fake')}
  else{data=realData;realData=null;fake=false;document.documentElement.classList.remove('fake')}
  goA(sel.slice(0,7));
+ cmsg(fake?'FAKE DATA に切り替えました':'FAKE DATA を解除しました');
  if(!fake&&driveOK)pull();
 }
 function ioOpen(m){
@@ -503,6 +507,7 @@ $('fs').onclick=async()=>{
 };
 $('ff').onclick=()=>$('fp').click();
 $('fp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('ft').value=await f.text();msg(f.name+' を読み込みました')}catch(x){msg('ファイルを読み込めませんでした')}e.target.value=''};
+const cmsg=t=>{const e=$('cmsg');e.textContent=t;e.style.display='block';clearTimeout(cmsg.h);cmsg.h=setTimeout(()=>e.style.display='none',1800)};
 const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)};
 const cvd=s=>/^\d{13}$/.test(s)?iso(new Date(+s)):/^\d{10}$/.test(s)?iso(new Date(+s*1000)):s;
 $('cfn').onclick=()=>$('cfo').style.display='none';
@@ -611,12 +616,12 @@ function chart(){
  let ax='',gl='';
  for(let v=mn;v<=mx+1e-9;v+=stp){const yy=y(v);ax+=`<text x="${L-4}" y="${yy+3}" text-anchor="end" class="amt">${fm(v)}</text>`;gl+=`<line x1="0" x2="100%" y1="${yy}" y2="${yy}" stroke="var(--ln)" stroke-width="1"/>`;
   if(v+stp<=mx+1e-9){const vm=v+stp/2,ym=y(vm);gl+=`<line x1="0" x2="100%" y1="${ym}" y2="${ym}" stroke="#3d3d41" stroke-width="1" stroke-dasharray="4 4"/>`;if(Math.abs(vm-Math.round(vm))<1e-6)ax+=`<text x="${L-4}" y="${ym+3}" text-anchor="end" class="amt2" style="fill:#6b6b70">${fm(vm)}</text>`}}
- const W=Math.max(box.clientWidth-L,n*gw+48),z=y(0);let s=gl+`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--sub)"/>`,pts=[];
+ const W=Math.max(box.clientWidth-L,n*gw+48),z=y(0);let s=gl+`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--sub)"/>`,pts=[],br=[];
  items.forEach((x,i)=>{
   const cx=i*gw+gw/2+24,bw=Math.min(30*zm,gw*.6),lb=(n-1-i)%step===0;
   if(lb||gw>=12)s+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${bot}" stroke="${lb?'var(--ln)':'#3d3d41'}" stroke-width="1"${lb?'':' stroke-dasharray="3 4"'}/>`;
   [[x.pr,hexA(st.pc,.4),bw],[x.ls,hexA(st.lc,.4),bw],[x.t,x.t>=0?st.pc:st.lc,bw*.47]].forEach(([v,col,bw])=>{
-   const yy=y(v);s+=`<rect x="${cx-bw/2}" y="${Math.min(yy,z)}" width="${bw}" height="${Math.max(1,Math.abs(yy-z))}" fill="${col}" rx="2"/>`;
+   const yy=y(v);br.push([cx-bw/2,cx+bw/2,Math.min(yy,z),Math.max(yy,z)]);s+=`<rect x="${cx-bw/2}" y="${Math.min(yy,z)}" width="${bw}" height="${Math.max(1,Math.abs(yy-z))}" fill="${col}" rx="2"/>`;
   });
   if(mode!=='w'&&mode!=='a')pts.push([cx,y(cs[i])]);
   if((n-1-i)%step===0)s+=`<text x="${cx}" y="${H-5}" text-anchor="middle">${labc(x.k)}</text>`;
@@ -624,9 +629,17 @@ function chart(){
  });
  s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--tot)" stroke-width="1.5" stroke-linejoin="round"/>`;
  
- if(pts.length){const iM=cs.indexOf(Math.max(...cs)),im=cs.indexOf(Math.min(...cs));
-  [[iM,-7],[im,14]].forEach(([i,dy],j)=>{if(j&&im===iM)return;const q=pts[i],d2=dy,an=q[0]<45?'start':q[0]>W-45?'end':'middle';
-   s+=`<text x="${q[0]}" y="${q[1]+d2}" text-anchor="${an}" class="amt" style="fill:var(--tot);font-weight:700">${f(cs[i])}</text>`})}
+ if(pts.length){const iM=cs.indexOf(Math.max(...cs)),im=cs.indexOf(Math.min(...cs)),zf0=zf(),th=12*zf0;
+  [[iM,'up'],[im,'down']].forEach(([i,dir],j)=>{if(j&&im===iM)return;
+   const q=pts[i],txt=f(cs[i]),tw=txt.length*6.4*zf0+4;
+   const C=dir==='up'?[[0,-8,'middle'],[12,-6,'start'],[-12,-6,'end'],[0,th+6,'middle'],[12,th,'start'],[-12,th,'end']]:[[0,th+6,'middle'],[12,th,'start'],[-12,th,'end'],[0,-8,'middle'],[12,-6,'start'],[-12,-6,'end']];
+   let pick=null,best=1e9;
+   for(const [dx,dy,an] of C){const px=q[0]+dx,py=q[1]+dy,x0=an==='middle'?px-tw/2:an==='end'?px-tw:px,x1=x0+tw,y0=py-th,y1=py+3;
+     if(x0<2||x1>W-2||y0<2||y1>H-14)continue;
+     const ov=br.filter(r=>x0<r[1]&&x1>r[0]&&y0<r[3]&&y1>r[2]).length;
+     if(ov<best){best=ov;pick=[px,py,an]}if(!ov)break}
+   if(!pick)pick=[q[0],q[1]+(dir==='up'?-8:th+6),'middle'];
+   s+=`<text x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}" class="amt" style="fill:var(--tot);font-weight:700;paint-order:stroke;stroke:#000;stroke-width:5px;stroke-linejoin:round">${txt}</text>`})}
  let sc=$('sc');
  if(!sc){box.innerHTML='<div id="sc" style="flex:1;overflow:auto;min-width:0;touch-action:pan-x pan-y"><div id="cin" style="display:flex;width:max-content"></div></div>';sc=$('sc');pinchInit(sc)}
  const ci=$('cin');ci.style.height=H+'px';
@@ -650,6 +663,8 @@ function pinchInit(sc){
  document.addEventListener('gesturestart',e=>e.preventDefault());
 }
 applySt();
+let calH=0;
+new ResizeObserver(()=>{const c=$('cal'),h=c.clientHeight;if(!h)return;if(calH&&calH!==h){c.scrollTop=Math.round(c.scrollTop/calH)*h}calH=h}).observe($('cal'));
 build();panel();toMonth(today().slice(0,7));
 document.addEventListener('contextmenu',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});
 loadTok();handleReturn();
