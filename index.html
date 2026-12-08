@@ -240,7 +240,8 @@ function build(){
  }
  $('cal').innerHTML=h.join('');
 }
-function toMonth(ym){const s=document.querySelector(`.mo[data-ym="${ym}"]`);if(s){const c=$('cal');c.scrollTop=s.offsetTop;if(typeof calH!=='undefined'&&c.clientHeight)calH=c.clientHeight}}
+let viewYm=today().slice(0,7),userMoved=false;
+function toMonth(ym){viewYm=ym;userMoved=false;const s=document.querySelector(`.mo[data-ym="${ym}"]`);if(s){const c=$('cal');c.scrollTop=s.offsetTop;if(typeof calH!=='undefined'&&c.clientHeight)calH=c.clientHeight}}
 function panel(){
  $('add').disabled=!!data[sel];
  const v=data[sel]||{},t=tot(sel);
@@ -250,7 +251,7 @@ function panel(){
  $('pg').innerHTML=`現物 <b class="${c(v.g)}">${f(v.g)}</b>`;
 }
 function mark(){document.querySelectorAll('.c.s').forEach(e=>e.classList.remove('s'));const e=document.querySelector(`.c:not(.o)[data-d="${sel}"]`);if(e)e.classList.add('s')}
-function goA(ym){ov(null);show('A');build();if(ym)toMonth(ym);panel()}
+function goA(ym){ov(null);show('A');build();toMonth(ym||viewYm);panel()}
 let ymCur='',pyY=0;
 function ymDraw(){
  $('yl').textContent=pyY+'年';let h='';
@@ -275,7 +276,7 @@ function openB(d){
 }
 $('pbox').onclick=()=>openB(sel);
 $('add').onclick=()=>{if(!data[sel])openB(sel)};
-$('bb').onclick=()=>goA(sel.slice(0,7));
+$('bb').onclick=()=>goA();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t);let s=i.value.trim();i.value=s.startsWith('-')?s.slice(1):'-'+s});
 const num=s=>{s=s.replace(/[,，\s]/g,'').replace('−','-');if(s===''||s==='-')return null;const n=Math.round(parseFloat(s));return isNaN(n)?null:n};
 $('bs').onclick=()=>{
@@ -283,9 +284,9 @@ $('bs').onclick=()=>{
  const d=$('bd').value||today(),m=num($('bm').value),g=num($('bg').value);
  if(d!==sel)delete data[sel];
  if(m==null&&g==null)delete data[d];else data[d]={m,g};
- store();sel=d;goA(d.slice(0,7));
+ store();sel=d;goA();
 };
-$('bx').onclick=()=>{delete data[sel];delete data[$('bd').value];store();goA(sel.slice(0,7))};
+$('bx').onclick=()=>{delete data[sel];delete data[$('bd').value];store();goA()};
 const cl=()=>{},msg=t=>$('fm').textContent=t;
 let io='e';
 const csv=()=>'日付,信用,現物\n'+Object.keys(data).sort().map(d=>[d,data[d].m==null?'':data[d].m,data[d].g==null?'':data[d].g].join(',')).join('\n');
@@ -314,7 +315,7 @@ function makeFake(){
 function toggleFake(){
  if(!fake){realData=data;data=makeFake();fake=true;document.documentElement.classList.add('fake')}
  else{data=realData;realData=null;fake=false;document.documentElement.classList.remove('fake')}
- goA(sel.slice(0,7));
+ goA();
  cmsg(fake?'FAKE DATA に切り替えました':'FAKE DATA を解除しました');
  if(!fake&&driveOK)pull();
 }
@@ -326,7 +327,7 @@ function ioOpen(m){
  $('ft').value=m==='e'?dump():m==='c'?csv():'';$('ft').readOnly=e;$('ft').placeholder=e?'':'ここにCSVを貼り付け';
  $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');ov('F');
 }
-$('tin').onclick=()=>{sel=today();goA(sel.slice(0,7))};$('tan').onclick=()=>show('C');$('tst').onclick=()=>{updInit();updDisp();ov('set')};
+$('tin').onclick=()=>{goA()};$('tan').onclick=()=>show('C');$('tst').onclick=()=>{updInit();updDisp();ov('set')};
 // ---- Googleドライブ同期（マイドライブ / WebApp / shuushi / 収支データ.dat）
 const CLIENT_ID="456676041228-c3u25urlk3a7ej8hi5u7omiihu9j292l.apps.googleusercontent.com";
 const SCOPE="https://www.googleapis.com/auth/drive.file";
@@ -387,7 +388,7 @@ async function writeFile(text){
   fileId=(await r.json()).id}
 const pack=()=>({v:3,savedAt,d:data,s:Object.assign({},stAll,{[devKey]:st})});
 function parse(t){try{const o=JSON.parse(t);return o&&o.d&&typeof o.d==="object"?o:null}catch(e){return null}}
-function refreshUI(){if($("A").classList.contains("on")){build();panel();toMonth(sel.slice(0,7))}}
+function refreshUI(){if($("A").classList.contains("on")){build();panel();toMonth(viewYm)}}
 function sched(){if(!driveOK||fake)return;clearTimeout(tm);dstat("unsynced");tm=setTimeout(push,1500)}
 async function push(){
   if(!driveOK||fake)return;if(busy){again=true;return}
@@ -539,7 +540,7 @@ $('fgo').onclick=()=>{
  $('cfo').style.display='flex';
  $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast(ok+'件の取り込みが完了しました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
 };
-$('cbk').onclick=()=>goA(sel.slice(0,7));
+$('cbk').onclick=()=>goA();
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{
  flt={from:$('cf').value,to:$('ct').value,m:$('cm').checked,g:$('cg').checked};
  if(!flt.m&&!flt.g){flt.m=flt.g=true;$('cm').checked=$('cg').checked=true}
@@ -668,13 +669,26 @@ function pinchInit(sc){
 }
 applySt();
 let calH=0;
-new ResizeObserver(()=>{const c=$('cal'),h=c.clientHeight;if(!h)return;if(calH&&calH!==h){c.scrollTop=Math.round(c.scrollTop/calH)*h}calH=h}).observe($('cal'));
-build();panel();toMonth(today().slice(0,7));
+new ResizeObserver(()=>{const c=$('cal'),h=c.clientHeight;if(!h)return;if(calH&&calH!==h){c.scrollTop=Math.round(c.scrollTop/calH)*h}calH=h;if(!userMoved)toMonth(viewYm)}).observe($('cal'));
+viewYm=today().slice(0,7);build();panel();toMonth(viewYm);
+(()=>{const c=$('cal');let tm=0;
+ const mk=()=>{userMoved=true};
+ ['touchstart','pointerdown','wheel','mousedown'].forEach(ev=>c.addEventListener(ev,mk,{passive:true}));
+ c.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{
+  if(!$('A').classList.contains('on')||!c.clientHeight)return;
+  let best=null,bd=1e9;c.querySelectorAll('.mo').forEach(m=>{const d=Math.abs(m.offsetTop-c.scrollTop);if(d<bd){bd=d;best=m}});
+  if(!best)return;
+  if(userMoved)viewYm=best.dataset.ym;
+  else if(best.dataset.ym!==viewYm)toMonth(viewYm);
+ },userMoved?60:0)},{passive:true});
+ [0,100,300,700,1500,3000].forEach(t=>setTimeout(()=>{if(!userMoved&&$('A').classList.contains('on'))toMonth(viewYm)},t));
+ requestAnimationFrame(()=>{if(!userMoved)toMonth(viewYm)});
+})();
 let hiddenAt=0,lastDay=today();
-function wake(){if(hiddenAt&&(Date.now()-hiddenAt>1800000||today()!==lastDay)){sel=today();ov(null);goA(sel.slice(0,7))}hiddenAt=0;lastDay=today()}
+function wake(){if(hiddenAt&&(Date.now()-hiddenAt>1800000||today()!==lastDay)){sel=today();ov(null);goA(today().slice(0,7))}hiddenAt=0;lastDay=today()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else wake()});
 window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
-window.addEventListener('load',()=>{if($('A').classList.contains('on')&&sel===today())toMonth(today().slice(0,7))});
+window.addEventListener('load',()=>{if($('A').classList.contains('on')&&!userMoved)toMonth(viewYm)});
 document.addEventListener('contextmenu',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});
 loadTok();handleReturn();
 updInit();
