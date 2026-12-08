@@ -60,7 +60,7 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:12px 0 4px}
 .li.h>:first-child{padding-left:12px}
 .fk{display:none;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;letter-spacing:.5px;color:#ffd60a;border:1.5px solid #ffd60a;border-radius:5px;padding:2px 5px;text-align:center;flex:none}
 html.fake .fk{display:inline-block}
-#cmsg{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:70;display:none;max-width:80%;text-align:center;background:rgba(20,20,22,.94);color:#fff;border:1px solid #3a3a3c;border-radius:14px;padding:16px 24px;font-size:17px;font-weight:700;pointer-events:none}
+#cmsg{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:70;display:none;max-width:80%;text-align:center;background:rgba(20,20,22,.94);color:#f5c542;border:1px solid #f5c542;border-radius:14px;padding:16px 24px;font-size:17px;font-weight:700;pointer-events:none}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto minmax(0,62fr) minmax(0,38fr)}
 #srow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);color:var(--sub);font-size:13px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-bottom:1px solid var(--ln)}#srow.warn{color:#ffd60a;border-bottom-color:#3d2f00}#srow button{display:none;padding:6px 12px;font-size:13px;background:var(--ac);color:#fff}#srow.warn button{display:block}
@@ -240,7 +240,7 @@ function build(){
  }
  $('cal').innerHTML=h.join('');
 }
-function toMonth(ym){const s=document.querySelector(`.mo[data-ym="${ym}"]`);if(s)$('cal').scrollTop=s.offsetTop}
+function toMonth(ym){const s=document.querySelector(`.mo[data-ym="${ym}"]`);if(s){const c=$('cal');c.scrollTop=s.offsetTop;if(typeof calH!=='undefined'&&c.clientHeight)calH=c.clientHeight}}
 function panel(){
  $('add').disabled=!!data[sel];
  const v=data[sel]||{},t=tot(sel);
@@ -294,19 +294,23 @@ const dump=()=>{let n=0;const o=['dumpVersion=1'];Object.keys(data).sort().forEa
 function makeFake(){
  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
  const amt=()=>(Math.random()<0.58?1:-1)*rnd(3,200)*100;
- const out={},ks=Object.keys(realData||{}).sort(),end=new Date();
- let start=new Date(end.getFullYear(),end.getMonth()-20,1);
- if(ks.length){const k=ks[0];start=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))}
- for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
-  const w=d.getDay();if(w===0||w===6||Math.random()>0.7)continue;
-  const k=Math.random();let m=null,g=null;
-  if(k<0.55)m=amt();else if(k<0.8)g=amt();else{m=amt();g=amt()}
+ const real=realData||{},out={};
+ let days=Object.keys(real).sort().map(k=>[k,real[k]]);
+ if(!days.length){const t=new Date();for(let n=90;n>=0;n--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);if(d.getDay()%6===0)continue;const k=Math.random();days.push([iso(d),k<0.55?{m:1,g:null}:k<0.8?{m:null,g:1}:{m:1,g:1}])}}
+ let streak=0;
+ for(const [k,v] of days){
+  let m=v.m!=null?amt():null,g=v.g!=null?amt():null;
+  if(m==null&&g==null)m=amt();
   if(Math.random()<0.06){if(m!=null)m=(m<0?-1:1)*rnd(200,490)*100;else g=(g<0?-1:1)*rnd(200,490)*100}
   if(Math.random()<0.015){const big=-rnd(1000,4000)*100;if(m!=null)m=big;else g=big}
-  out[iso(d)]={m,g};
+  let t=(m||0)+(g||0);
+  if(streak>=2&&t<=0&&Math.random()<0.96){if(m!=null&&m<0)m=-m;if(g!=null&&g<0)g=-g;t=(m||0)+(g||0);if(t<=0){if(m!=null)m=rnd(3,200)*100;else g=rnd(3,200)*100;t=(m||0)+(g||0)}}
+  streak=t<0?streak+1:0;
+  out[k]={m,g};
  }
  return out;
 }
+
 function toggleFake(){
  if(!fake){realData=data;data=makeFake();fake=true;document.documentElement.classList.add('fake')}
  else{data=realData;realData=null;fake=false;document.documentElement.classList.remove('fake')}
@@ -666,6 +670,11 @@ applySt();
 let calH=0;
 new ResizeObserver(()=>{const c=$('cal'),h=c.clientHeight;if(!h)return;if(calH&&calH!==h){c.scrollTop=Math.round(c.scrollTop/calH)*h}calH=h}).observe($('cal'));
 build();panel();toMonth(today().slice(0,7));
+let hiddenAt=0,lastDay=today();
+function wake(){if(hiddenAt&&(Date.now()-hiddenAt>1800000||today()!==lastDay)){sel=today();ov(null);goA(sel.slice(0,7))}hiddenAt=0;lastDay=today()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else wake()});
+window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
+window.addEventListener('load',()=>{if($('A').classList.contains('on')&&sel===today())toMonth(today().slice(0,7))});
 document.addEventListener('contextmenu',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});
 loadTok();handleReturn();
 updInit();
