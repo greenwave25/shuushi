@@ -161,12 +161,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div class="hint" id="rdlast"></div>
 </div><div class="bar"><button id="iback">戻る</button></div></div>
 
-<div id="F" class="ov"><div class="shead" id="ftl"></div>
-<div class="form body"><div id="fn" style="font-size:13px;color:var(--sub);white-space:pre-line"></div><textarea id="ft" spellcheck="false"></textarea><div id="fm" style="min-height:18px;font-size:13px"></div>
-<div class="row" id="fe"><button class="big pri" id="fs">ファイル保存</button><button class="big" id="fc">コピー</button></div>
-<div class="row" id="fi" style="flex-wrap:wrap"><button class="big" id="ff">ファイル選択</button><button class="big pri" id="fgo">取り込み</button><button class="big" id="fpst" style="flex-basis:100%;padding:14px;font-size:16px">クリップボードから貼り付け</button></div>
 <input type="file" id="fp" accept=".csv,.txt,text/csv,text/plain" style="display:none">
-</div><div class="bar"><button id="fbk">戻る</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id),p=n=>String(n).padStart(2,'0');
@@ -287,8 +282,6 @@ $('bs').onclick=()=>{
  store();sel=d;goA();
 };
 $('bx').onclick=()=>{delete data[sel];delete data[$('bd').value];store();goA()};
-const cl=()=>{},msg=t=>$('fm').textContent=t;
-let io='e';
 const csv=()=>'日付,信用,現物\n'+Object.keys(data).sort().map(d=>[d,data[d].m==null?'':data[d].m,data[d].g==null?'':data[d].g].join(',')).join('\n');
 const dump=()=>{let n=0;const o=['dumpVersion=1'];Object.keys(data).sort().forEach(d=>{const t=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));[['g','現物'],['m','信用']].forEach(([k,nm])=>{const v=data[d][k];if(v!=null)o.push((++n)+','+t+','+v.toFixed(1)+',,'+nm)})});return o.join('\n')+'\n'};
 
@@ -318,14 +311,6 @@ function toggleFake(){
  goA();
  cmsg(fake?'FAKE DATA に切り替えました':'FAKE DATA を解除しました');
  if(!fake&&driveOK)pull();
-}
-function ioOpen(m){
- if(fake){toast('FAKE DATA中は使えません');return}
- io=m;cl();const e=m!=='i';
- $('ftl').textContent=m==='e'?'エクスポート':m==='c'?'CSVファイル出力':'インポート';
- $('fn').textContent=m==='e'?'マイ収支と同じ形式でファイル出力します。\n保存先は、共有メニューで選べます。':m==='c'?'日付,信用,現物 のCSV形式でファイル出力します。\n保存先は、共有メニューで選べます。':'ファイルを選択するか、CSVを貼り付けてください。\n本アプリでエクスポートしたファイル、CSVファイル出力したファイル、マイ収支で出力したファイルを読み込めます。\n既存のデータはすべて置き換わります。';
- $('ft').value=m==='e'?dump():m==='c'?csv():'';$('ft').readOnly=e;$('ft').placeholder=e?'':'ここにCSVを貼り付け';
- $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');ov('F');
 }
 $('tin').onclick=()=>{goA()};$('tan').onclick=()=>show('C');$('tst').onclick=()=>{updInit();updDisp();ov('set')};
 // ---- Googleドライブ同期（マイドライブ / WebApp / ShuuShi / アカウント名(@まで・小文字) / ShuuShi.Dat）
@@ -482,7 +467,7 @@ async function reqPersist(){
       t=pp?"有効（ブラウザが自動では消さない設定です）":"未許可（ホーム画面に追加して使うと許可されやすくなります）"}
   }catch(e){t="確認できませんでした"}
   $("pst").textContent=t}
-const OVS=["set","init","H","F"];
+const OVS=["set","init","H"];
 function ov(id){OVS.forEach(x=>$(x).classList.toggle("show",x===id))}
 function updInit(){const e=$("iv1"),u=!acct;e.textContent=u?"⚠ 未設定":acct;e.className="iv"+(u?" unset":"");$("initBtn").className="sbtn initbtn"+(u?" warn":"")}
 const FSL=["標準","大","特大","超特大","超々特大","最大"];
@@ -499,17 +484,12 @@ $('sfz').oninput=e=>setSt('af',+e.target.value);
 $('fcd').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v==='')setSt('fc','');else if(/^0\d{3}$/.test(v))setSt('fc',v)};
 $('fcd').onchange=e=>{const v=e.target.value;if(v!==''&&!/^0\d{3}$/.test(v)){toast('0から始まる4桁の数字を入力してください');e.target.value=st.fc||''}};
 $('spc').onclick=$('slc').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setSt(b.dataset.k,b.dataset.c)};
-$('mex').onclick=()=>ioOpen('e');$('mcv').onclick=()=>ioOpen('c');$('mim').onclick=()=>ioOpen('i');
-$('fpst').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){msg('クリップボードが空です');return}$('ft').value=t;msg('貼り付けました。内容を確認して「取り込み」を押してください')}catch(e){msg('貼り付けできませんでした。テキスト欄を長押しして貼り付けてください')}};
-$('fbk').onclick=()=>ov('set');
-$('fc').onclick=async()=>{
- const t=$('ft').value;
- try{await navigator.clipboard.writeText(t);msg('コピーしました')}
- catch(e){$('ft').focus();$('ft').setSelectionRange(0,t.length);try{document.execCommand('copy');msg('コピーしました')}catch(x){msg('コピーできませんでした。テキストを長押ししてコピーしてください')}}
-};
+$('mex').onclick=()=>doExport('e');$('mcv').onclick=()=>doExport('c');
+$('mim').onclick=()=>{if(fake){toast('FAKE DATA中は使えません');return}$('fp').click()};
 function dlFile(text,name){const b=new Blob([text],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-$('fs').onclick=async()=>{
- const isE=io==='e',label=isE?'エクスポート':'CSVファイル出力',name=(isE?'収支バックアップ_':'収支_')+today()+'.csv',body=isE?dump():'\ufeff'+csv();
+async function doExport(k){
+ if(fake){toast('FAKE DATA中は使えません');return}
+ const isE=k==='e',label=isE?'エクスポート':'CSVファイル出力',name=(isE?'収支バックアップ_':'収支_')+today()+'.csv',body=isE?dump():'\ufeff'+csv();
  try{
   if(matchMedia('(pointer:coarse)').matches&&navigator.share&&navigator.canShare){
    const f=new File([body],name,{type:'text/csv'});
@@ -518,17 +498,16 @@ $('fs').onclick=async()=>{
  catch(e){
   if(e&&e.name==='AbortError')return;
   try{dlFile(body,name);toast(label+'しました')}catch(e2){toast(label+'に失敗しました')}}
-};
-$('ff').onclick=()=>$('fp').click();
-$('fp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('ft').value=await f.text();msg(f.name+' を読み込みました')}catch(x){msg('ファイルを読み込めませんでした')}e.target.value=''};
+}
+$('fp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{doImport(await f.text())}catch(x){toast('読み込めないファイルです')}};
 const cmsg=t=>{const e=$('cmsg');e.textContent=t;e.style.display='block';clearTimeout(cmsg.h);cmsg.h=setTimeout(()=>e.style.display='none',1800)};
 const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)};
 const cvd=s=>/^\d{13}$/.test(s)?iso(new Date(+s)):/^\d{10}$/.test(s)?iso(new Date(+s*1000)):s;
 $('cfn').onclick=()=>$('cfo').style.display='none';
-$('fgo').onclick=()=>{
- if(fake){msg('FAKE DATA中はインポートできません');return}
+function doImport(text){
+ if(fake){toast('FAKE DATA中は使えません');return}
  let ok=0,bad=0;const nd={};
- $('ft').value.replace(/^\ufeff/,'').split(/\r?\n/).forEach(l=>{
+ text.replace(/^\ufeff/,'').split(/\r?\n/).forEach(l=>{
   l=l.trim();if(!l)return;
   const a=l.split(/[,\t]/).map(s=>s.trim().replace(/^"|"$/g,''));
   if(/^dumpVersion/i.test(l))return;
@@ -544,11 +523,11 @@ $('fgo').onclick=()=>{
   if(m==null&&g==null){bad++;return}
   nd[d]={m,g};ok++;
  });
- ok=Object.keys(nd).length;if(!ok){msg('取り込めるデータがありませんでした');return}
+ ok=Object.keys(nd).length;if(!ok){toast('読み込めないファイルです');return}
  $('cfm').textContent='既存のデータ（'+Object.keys(data).length+'日分）をすべて削除し、取り込む内容（'+ok+'件）に置き換えます。この操作は元に戻せません。よろしいですか？';
  $('cfo').style.display='flex';
- $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast(ok+'件の取り込みが完了しました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
-};
+ $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast('インポートしました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
+}
 $('cbk').onclick=()=>goA();
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{
  flt={from:$('cf').value,to:$('ct').value,m:$('cm').checked,g:$('cg').checked};
