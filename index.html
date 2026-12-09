@@ -60,6 +60,9 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:12px 0 4px}
 .li.h>:first-child{padding-left:12px}
 .fk{display:none;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;letter-spacing:.5px;color:#ffd60a;border:1.5px solid #ffd60a;border-radius:5px;padding:2px 5px;text-align:center;flex:none}
 html.fake .fk{display:inline-block}
+#ts{display:none;position:fixed;left:50%;top:38%;bottom:auto;transform:translate(-50%,-50%);z-index:60;padding:14px 28px;border-radius:12px;font-size:16px;text-align:center;width:max-content;min-width:76%;max-width:96%;box-sizing:border-box;border:2px solid #4da3ff;background:#0a2540;color:#4da3ff;font-weight:600;pointer-events:none}
+#ts.err{border-color:#ffd60a;background:#3d3200;color:#ffd60a}
+#ts.ok{border-color:#4da3ff;background:#0a2540;color:#4da3ff}
 #cmsg{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:70;display:none;max-width:80%;text-align:center;background:rgba(20,20,22,.94);color:#f5c542;border:1px solid #f5c542;border-radius:14px;padding:16px 24px;font-size:17px;font-weight:700;pointer-events:none}
 /* A */
 #A{display:none}#A.on{display:grid;grid-template-rows:auto minmax(0,62fr) minmax(0,38fr)}
@@ -144,7 +147,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div id="load"><div id="lt">データを読み込み中…</div><div class="pg"><i id="pgi"></i></div></div>
 <div id="ymo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:25;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:16px;width:100%;max-width:340px;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><button id="yp" class="mv" aria-label="前年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="yl" style="font-size:20px"></b><button id="yn" class="mv" aria-label="翻年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="yg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="yc" style="flex:1;background:var(--bg);padding:12px;font-size:15px">キャンセル</button><button id="yt" aria-label="本日へ" style="background:var(--bg);padding:10px 18px;color:#fff;line-height:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div></div>
 <div id="cfo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:20px;width:100%;max-width:360px;box-sizing:border-box"><div style="font-weight:700;font-size:17px;margin-bottom:10px">確認</div><div id="cfm" style="font-size:15px;line-height:1.5;margin-bottom:18px"></div><div class="row"><button id="cfn" class="big" style="padding:14px;font-size:16px">キャンセル</button><button id="cfy" class="big neg" style="padding:14px;font-size:16px">削除して取り込む</button></div></div></div>
-<div id="ts" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ac);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;text-align:center;max-width:86%"></div>
+<div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="set" class="ov"><div class="shead">設定</div><div class="form">
 <button class="sbtn initbtn" id="initBtn" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div></button>
@@ -482,13 +485,13 @@ $('dispBtn').onclick=()=>{stDraw();ov('H')};
 $('hbk').onclick=()=>{ov('set');updDisp()};
 $('sfz').oninput=e=>setSt('af',+e.target.value);
 $('fcd').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v==='')setSt('fc','');else if(/^0\d{3}$/.test(v))setSt('fc',v)};
-$('fcd').onchange=e=>{const v=e.target.value;if(v!==''&&!/^0\d{3}$/.test(v)){toast('0から始まる4桁の数字を入力してください');e.target.value=st.fc||''}};
+$('fcd').onchange=e=>{const v=e.target.value;if(v!==''&&!/^0\d{3}$/.test(v)){toast('0から始まる4桁の数字を入力してください','err');e.target.value=st.fc||''}};
 $('spc').onclick=$('slc').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setSt(b.dataset.k,b.dataset.c)};
 $('mex').onclick=()=>doExport('e');$('mcv').onclick=()=>doExport('c');
-$('mim').onclick=()=>{if(fake){toast('FAKE DATA中は使えません');return}$('fp').click()};
+$('mim').onclick=()=>{if(fake){toast('FAKE DATA中は使えません','err');return}$('fp').click()};
 function dlFile(text,name){const b=new Blob([text],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 async function doExport(k){
- if(fake){toast('FAKE DATA中は使えません');return}
+ if(fake){toast('FAKE DATA中は使えません','err');return}
  const isE=k==='e',label=isE?'エクスポート':'CSVファイル出力',name=(isE?'収支バックアップ_':'収支_')+today()+'.csv',body=isE?dump():'\ufeff'+csv();
  try{
   if(matchMedia('(pointer:coarse)').matches&&navigator.share&&navigator.canShare){
@@ -497,15 +500,15 @@ async function doExport(k){
   dlFile(body,name);toast(label+'しました')}
  catch(e){
   if(e&&e.name==='AbortError')return;
-  try{dlFile(body,name);toast(label+'しました')}catch(e2){toast(label+'に失敗しました')}}
+  try{dlFile(body,name);toast(label+'しました')}catch(e2){toast(label+'に失敗しました','err')}}
 }
-$('fp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{doImport(await f.text())}catch(x){toast('読み込めないファイルです')}};
+$('fp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{doImport(await f.text())}catch(x){toast('読み込めないファイルです','err')}};
 const cmsg=t=>{const e=$('cmsg');e.textContent=t;e.style.display='block';clearTimeout(cmsg.h);cmsg.h=setTimeout(()=>e.style.display='none',1800)};
-const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)};
+const toast=(t,k)=>{const e=$('ts');e.textContent=t;e.className=k==='err'?'err':'ok';e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)};
 const cvd=s=>/^\d{13}$/.test(s)?iso(new Date(+s)):/^\d{10}$/.test(s)?iso(new Date(+s*1000)):s;
 $('cfn').onclick=()=>$('cfo').style.display='none';
 function doImport(text){
- if(fake){toast('FAKE DATA中は使えません');return}
+ if(fake){toast('FAKE DATA中は使えません','err');return}
  let ok=0,bad=0;const nd={};
  text.replace(/^\ufeff/,'').split(/\r?\n/).forEach(l=>{
   l=l.trim();if(!l)return;
@@ -523,7 +526,7 @@ function doImport(text){
   if(m==null&&g==null){bad++;return}
   nd[d]={m,g};ok++;
  });
- ok=Object.keys(nd).length;if(!ok){toast('読み込めないファイルです');return}
+ ok=Object.keys(nd).length;if(!ok){toast('読み込めないファイルです','err');return}
  $('cfm').textContent='既存のデータ（'+Object.keys(data).length+'日分）をすべて削除し、取り込む内容（'+ok+'件）に置き換えます。この操作は元に戻せません。よろしいですか？';
  $('cfo').style.display='flex';
  $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast('インポートしました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
