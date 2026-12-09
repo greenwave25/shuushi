@@ -328,10 +328,12 @@ function ioOpen(m){
  $('fe').style.display=e?'flex':'none';$('fi').style.display=e?'none':'flex';msg('');ov('F');
 }
 $('tin').onclick=()=>{goA()};$('tan').onclick=()=>show('C');$('tst').onclick=()=>{updInit();updDisp();ov('set')};
-// ---- Googleドライブ同期（マイドライブ / WebApp / shuushi / 収支データ.dat）
+// ---- Googleドライブ同期（マイドライブ / WebApp / ShuuShi / アカウント名(@まで・小文字) / ShuuShi.Dat）
 const CLIENT_ID="456676041228-c3u25urlk3a7ej8hi5u7omiihu9j292l.apps.googleusercontent.com";
 const SCOPE="https://www.googleapis.com/auth/drive.file";
-const DIRS=["WebApp","shuushi"],FILE="収支データ.dat";
+const FILE="ShuuShi.Dat";
+const dirs=()=>["WebApp","ShuuShi",String(acct).split("@")[0].trim().toLowerCase()];
+const esc=x=>String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 const API="https://www.googleapis.com/drive/v3/files",UP="https://www.googleapis.com/upload/drive/v3/files";
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 let acct=ls("shuushi:acct")||"";
@@ -340,8 +342,8 @@ let savedAt=+ls("shuushi:savedAt")||0;
 let fake=false,realData=null;
 function localSave(){if(fake)return;ls("shuushi:data",JSON.stringify(data));ls("shuushi:savedAt",String(savedAt))}
 function touch(){if(fake)return;savedAt=Date.now();localSave();sched()}
-const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
-const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
+const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],noacct:["Googleアカウントが未設定です","設定"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
+const STXT={off:"未接続",noacct:"未設定",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
 function prog(n,t){const q=PG[n];$("pgi").style.width=q+"%";$("lt").textContent=t+" "+q+"%"}
@@ -370,11 +372,11 @@ async function gf(url,opt){
 const qs=q=>API+"?spaces=drive&pageSize=10&fields="+encodeURIComponent("files(id,name,createdTime,modifiedTime)")+"&q="+encodeURIComponent(q);
 async function lst(q){const j=await (await gf(qs(q))).json();return j.files||[]}
 async function mkdir(name,parent){
-  const a=await lst("name = '"+name+"' and mimeType = 'application/vnd.google-apps.folder' and '"+parent+"' in parents and trashed = false");
+  const a=await lst("name = '"+esc(name)+"' and mimeType = 'application/vnd.google-apps.folder' and '"+parent+"' in parents and trashed = false");
   if(a.length)return a.sort((x,y)=>String(x.createdTime).localeCompare(String(y.createdTime)))[0].id;
   const r=await gf(API+"?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,mimeType:"application/vnd.google-apps.folder",parents:[parent]})});
   return (await r.json()).id}
-function ensure(){return ens||(ens=(async()=>{let q="root";for(const d of DIRS)q=await mkdir(d,q);fid=q;return q})().catch(e=>{ens=null;throw e}))}
+function ensure(){return ens||(ens=(async()=>{if(!acct)throw {code:"no_acct"};let q="root";for(const d of dirs())q=await mkdir(d,q);fid=q;return q})().catch(e=>{ens=null;throw e}))}
 const findFiles=async()=>(await lst("name = '"+FILE+"' and '"+fid+"' in parents and trashed = false")).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
 async function writeFile(text){
   await ensure();
@@ -386,14 +388,22 @@ async function writeFile(text){
   const body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:FILE,parents:[fid],mimeType:"text/plain"})+"\r\n--"+b+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+text+"\r\n--"+b+"--";
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
+const KEY=new TextEncoder().encode("ShuuShi-Pon!2026"),MAG="SP1.";
+function enc(t){const b=new TextEncoder().encode(t),o=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)o[i]=b[i]^KEY[i%KEY.length]^((i*7+13)&255);
+  let s="";for(let i=0;i<o.length;i+=8192)s+=String.fromCharCode.apply(null,o.subarray(i,i+8192));
+  return MAG+btoa(s)}
+function dec(t){const s=atob(t.slice(MAG.length)),o=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i)^KEY[i%KEY.length]^((i*7+13)&255);
+  return new TextDecoder().decode(o)}
 const pack=()=>({v:3,savedAt,d:data,s:Object.assign({},stAll,{[devKey]:st})});
-function parse(t){try{const o=JSON.parse(t);return o&&o.d&&typeof o.d==="object"?o:null}catch(e){return null}}
+function parse(t){try{t=String(t).trim();if(t.startsWith(MAG))t=dec(t);const o=JSON.parse(t);return o&&o.d&&typeof o.d==="object"?o:null}catch(e){return null}}
 function refreshUI(){if($("A").classList.contains("on")){build();panel();toMonth(viewYm)}}
 function sched(){if(!driveOK||fake)return;clearTimeout(tm);dstat("unsynced");tm=setTimeout(push,1500)}
 async function push(){
   if(!driveOK||fake)return;if(busy){again=true;return}
   busy=true;dstat("syncing");
-  try{await writeFile(JSON.stringify(pack()));dstat("synced")}
+  try{await writeFile(enc(JSON.stringify(pack())));dstat("synced")}
   catch(e){dstat(derr(e));if(e&&e.code==="need_login")arm()}
   busy=false;if(again){again=false;push()}}
 async function pull(){
@@ -419,13 +429,11 @@ async function pull(){
   finally{clearTimeout(guard);pulling=false;$("load").classList.remove("show")}}
 const wasConn=()=>ls("shuushi:gl")==="1";
 let armed=false;
-function arm(){if(armed||!(acct||wasConn()))return;armed=true;document.addEventListener("click",()=>{armed=false;connect(true,true)},{once:true,capture:true})}
-async function fillAcct(){if(acct||!hasTok())return;
-  try{const j=await (await gf("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)")).json();
-    const m=j&&j.user&&j.user.emailAddress;if(m){acct=m;ls("shuushi:acct",m)}}catch(e){}}
+function arm(){if(armed||!acct)return;armed=true;document.addEventListener("click",()=>{armed=false;connect(true,true)},{once:true,capture:true})}
 async function connect(silent,gest){
+  if(!acct){dstat("noacct");return}
   if(pulling||busy)return;
-  try{if(!hasTok())await login(silent);await pull();await fillAcct()}
+  try{if(!hasTok())await login(silent);await pull()}
   catch(e){
     if(silent){dstat(driveOK?"expired":"off");if(!gest)arm()}
     else dstat(derr(e))}}
@@ -454,16 +462,17 @@ function redirectLogin(){
   $("sync").textContent="接続中…";
   location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+q.toString())}
 function startDrive(){
+  if(!acct){dstat("noacct");return}
   dstat("off");
   if(hasTok()){connect(true,false);return}
   if(ls("shuushi:rdp")==="1"){ls("shuushi:rdp",null);ls("shuushi:auto","");ls("shuushi:rdlast","Googleの画面から戻れませんでした（リダイレクトURIの設定を確認してください）。自動接続をオフにしました")}
-  else if(autoOn()&&(acct||wasConn())&&canAuto()){redirectLogin();return}
-  if(acct||wasConn())connect(true,false)}
+  else if(autoOn()&&canAuto()){redirectLogin();return}
+  connect(true,false)}
 function fillInit(){$("acct").value=acct;$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
-$("sbtn").onclick=()=>connect(false,false);
+$("sbtn").onclick=()=>{if(!acct){fillInit();ov("init");return}connect(false,false)};
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("shuushi:acct",acct);
   tok=null;tokExp=0;ls("shuushi:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
-  dstat("off");if(acct)arm();toast(acct?"アカウントを設定しました":"アカウントを解除しました")};
+  dstat(acct?"off":"noacct");if(acct)arm();toast(acct?"アカウントを設定しました":"アカウントを解除しました")};
 $("autoR").onchange=()=>{ls("shuushi:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("shuushi:rdp",null);ls("shuushi:rdt",null)}toast($("autoR").checked?"次に開いた時から自動接続します":"自動接続をやめました")};
 async function reqPersist(){
   let t;
