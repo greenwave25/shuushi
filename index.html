@@ -111,6 +111,10 @@ svg text{fill:var(--sub);font-size:10px}
 svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*var(--za,1))}
 .spn{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #cin svg{pointer-events:none}
+.verbox{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;border-radius:8px;border:1px solid var(--ln);background:#161616}
+.verbox img{width:36px;height:36px;border-radius:8px;flex:none}
+.verbox .vn{font-size:17px;font-weight:700;color:var(--tx)}
+.verbox .vv{margin-left:auto;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
 </style></head><body>
 <div id="sbc"></div>
 <div id="cmsg"></div>
@@ -150,6 +154,7 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="set" class="ov"><div class="shead">設定</div><div class="form">
+<div class="verbox"><img src="apple-touch-icon.png" alt=""><span class="vn">収支ポン！</span><span class="vv" id="appVer"></span></div>
 <button class="sbtn initbtn" id="initBtn" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div></button>
 <button class="sbtn initbtn" id="dispBtn" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">金額の文字サイズ</span><span class="iv" id="dv1"></span></div><div class="irow"><span class="ik">利益の色</span><span class="iv" id="dv2"></span></div><div class="irow"><span class="ik">損失の色</span><span class="iv" id="dv3"></span></div></button>
 <button class="sbtn" id="mim">インポート<small>ファイルから収支データを取り込み、現在のデータをすべて置き換えます</small></button>
@@ -685,4 +690,6 @@ loadTok();handleReturn();
 updInit();
 startDrive();
 if(!redirecting)reqPersist();
+const APP_VER="20261211.1423";
+document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
