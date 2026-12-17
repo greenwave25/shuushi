@@ -245,9 +245,9 @@ function stDraw(){
  $('spv').innerHTML='<span style="color:'+st.pc+'">+12,345</span>　<span style="color:'+st.lc+'">-6,789</span>';
 }
 function setSt(k,v){st[k]=v;stDirty=true;applySt();stDraw();touch()}
-let mFrom=-24,mTo=3;
+function rng(){const n=new Date(),c=n.getFullYear()*12+n.getMonth();let lo=0,hi=0;for(const k in data){if(tot(k)==null)continue;const d=(+k.slice(0,4))*12+(+k.slice(5,7))-1-c;if(d<lo)lo=d;if(d>hi)hi=d}return [lo,hi]}
 function build(){
- const n=new Date(),h=[];
+ const n=new Date(),h=[],[mFrom,mTo]=rng();
  for(let i=mFrom;i<=mTo;i++){
   const d=new Date(n.getFullYear(),n.getMonth()+i,1),y=d.getFullYear(),m=d.getMonth(),ym=y+'-'+p(m+1);
   let mt=0,any=false,cells='';
@@ -284,8 +284,8 @@ function ymDraw(){
  $('yg').innerHTML=h;
 }
 function goMonth(ym){
- const n=new Date(),diff=(+ym.slice(0,4)-n.getFullYear())*12+(+ym.slice(5,7))-1-n.getMonth();
- if(diff<mFrom)mFrom=diff;if(diff>mTo)mTo=diff;
+ const n=new Date(),[lo,hi]=rng();let diff=(+ym.slice(0,4)-n.getFullYear())*12+(+ym.slice(5,7))-1-n.getMonth();
+ diff=Math.max(lo,Math.min(hi,diff));const dd=new Date(n.getFullYear(),n.getMonth()+diff,1);ym=dd.getFullYear()+'-'+p(dd.getMonth()+1);
  build();toMonth(ym);panel();
 }
 $('yp').onclick=()=>{pyY--;ymDraw()};$('yn').onclick=()=>{pyY++;ymDraw()};
@@ -729,6 +729,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261217.1928";
+const APP_VER="20261217.2005";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
