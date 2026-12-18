@@ -113,7 +113,8 @@ input[type=text],input[type=date]{width:100%;box-sizing:border-box;font-size:20p
 #cb{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:600;padding:12px 26px;border-radius:26px}
 /* E */
 #cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}
-.lg{font-size:11px;color:var(--sub);padding:4px 12px;display:flex;gap:10px;flex:none}
+.lg{font-size:11px;color:var(--sub);padding:4px 8px 4px 12px;display:flex;align-items:center;gap:10px;flex:none;min-height:34px;box-sizing:border-box}
+#cty{margin-left:auto;flex:none;width:44px;height:30px;padding:0;border:1px solid #084a8a;border-radius:8px;background:rgba(10,108,201,.13);line-height:0;display:flex;align-items:center;justify-content:center}#cty:active{background:var(--ac)}
 .lg b{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:2px}
 svg text{fill:var(--sub);font-size:10px}
 svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*var(--za,1))}
@@ -147,7 +148,7 @@ html,body,button,.row,.ib,.c,#list,#cal{touch-action:manipulation}
 <div id="dl"></div><button id="cb">チャート</button></div>
 
 <div id="E" class="scr"><div class="hd"><button id="ebk">‹ 戻る</button><b id="et"></b><span style="width:60px;display:flex;justify-content:flex-end"><i class="fk">FAKE<br>DATA</i></span></div>
-<div class="lg"><span><b style="background:var(--posa)"></b>利益</span><span><b style="background:var(--nega)"></b>損失</span><span><b style="background:linear-gradient(90deg,var(--pos) 50%,var(--neg) 50%)"></b>差額</span><span id="lgt"><b style="background:var(--tot)"></b>総合計(折れ線)</span></div>
+<div class="lg"><span class="lgb"><b style="background:var(--posa)"></b>利益</span><span class="lgb"><b style="background:var(--nega)"></b>損失</span><span class="lgb"><b style="background:linear-gradient(90deg,var(--pos) 50%,var(--neg) 50%)"></b>差額</span><span id="lgt"><b style="background:var(--tot)"></b>総合計(折れ線)</span><button id="cty" aria-label="チャートの切り替え"></button></div>
 <div id="cw"></div></div>
 
 <div id="tb"><button id="tin" class="on">入力</button><button id="tan">分析</button><button id="tst">設定</button></div>
@@ -646,13 +647,15 @@ function chartOld(){
 }
 function chart(){
  $('et').textContent=ttl()+'チャート';
- $('lgt').style.display=(mode==='w'||mode==='a')?'none':'';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
+ const nol=mode==='w'||mode==='a',ty=nol?0:cty,sB=ty!==2,sL=!nol&&ty!==1;
+ $('cty').style.display=nol?'none':'';$('cty').innerHTML=CTI[ty];
+ document.querySelectorAll('.lgb').forEach(e=>e.style.display=sB?'':'none');$('lgt').style.display=sL?'':'none';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
  if(!items.length){box.innerHTML='<div style="padding:30px;text-align:center;color:var(--sub);width:100%">データがありません</div>';return}
  const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/n*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
  const labc=mode==='Y'?lab:mode==='M'?k=>String(+k.slice(8)):lab;
  const step=Math.max(1,Math.ceil((Math.max(...items.map(x=>labc(x.k).length))*5.6+8)/gw));
  let cum=0;const cs=items.map(x=>cum+=x.t);
- const all=[0,...items.flatMap(x=>[x.pr,x.ls,x.t]),...((mode==='w'||mode==='a')?[]:cs)];
+ const all=[0,...(sB?items.flatMap(x=>[x.pr,x.ls,x.t]):[]),...(sL?cs:[])];
  const dmx=Math.max(...all),dmn=Math.min(...all),rng=(dmx-dmn)||1,raw=rng/(8*zm),pw=Math.max(1,Math.pow(10,Math.floor(Math.log10(raw)))),stp=[1,2,2.5,5,10].map(k=>k*pw).find(k=>k>=raw),mx=Math.ceil(dmx/stp-1e-9)*stp,mn=Math.floor(dmn/stp+1e-9)*stp,span=(mx-mn)||1,y=v=>top+(mx-v)/span*hh;
  const fm=v=>Math.abs(v)>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'万':Math.round(v);
  let ax='',gl='';
@@ -662,14 +665,14 @@ function chart(){
  items.forEach((x,i)=>{
   const cx=i*gw+gw/2+24,bw=Math.min(30*zm,gw*.6),lb=(n-1-i)%step===0;
   if(lb||gw>=12)s+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${bot}" stroke="${lb?'var(--ln)':'#3d3d41'}" stroke-width="1"${lb?'':' stroke-dasharray="3 4"'}/>`;
-  [[x.pr,hexA(st.pc,.4),bw],[x.ls,hexA(st.lc,.4),bw],[x.t,x.t>=0?st.pc:st.lc,bw*.47]].forEach(([v,col,bw])=>{
+  if(sB)[[x.pr,hexA(st.pc,.4),bw],[x.ls,hexA(st.lc,.4),bw],[x.t,x.t>=0?st.pc:st.lc,bw*.47]].forEach(([v,col,bw])=>{
    const yy=y(v);br.push([cx-bw/2,cx+bw/2,Math.min(yy,z),Math.max(yy,z)]);s+=`<rect x="${cx-bw/2}" y="${Math.min(yy,z)}" width="${bw}" height="${Math.max(1,Math.abs(yy-z))}" fill="${col}" rx="2"/>`;
   });
-  if(mode!=='w'&&mode!=='a')pts.push([cx,y(cs[i])]);
+  if(sL)pts.push([cx,y(cs[i])]);
   if((n-1-i)%step===0)s+=`<text x="${cx}" y="${H-5}" text-anchor="middle">${labc(x.k)}</text>`;
   if(gw>=6)s+=`<line x1="${cx}" x2="${cx}" y1="${H-19}" y2="${H-15}" stroke="var(--sub)" stroke-width="1"/>`;
  });
- s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--tot)" stroke-width="1.5" stroke-linejoin="round"/>`;
+ s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--tot)" stroke-width="${sB?1.5:2}" stroke-linejoin="round"/>`;
  
  if(pts.length){const iM=cs.indexOf(Math.max(...cs)),im=cs.indexOf(Math.min(...cs)),zf0=zf(),th=12*zf0;
   [[iM,'up'],[im,'down']].forEach(([i,dir],j)=>{if(j&&im===iM)return;
@@ -688,7 +691,11 @@ function chart(){
  ci.innerHTML=`<svg width="${L}" height="${H}" style="flex:none;position:sticky;left:0;z-index:2;background:var(--bg)">${ax}</svg><svg width="${W}" height="${H}" style="display:block">${s}</svg>`;
  if(keep){sc.scrollLeft=keep.fx*sc.scrollWidth-keep.cx;sc.scrollTop=keep.fy*sc.scrollHeight-keep.cy}else sc.scrollLeft=sc.scrollWidth;
 }
-let zm=1,keep=null,raf=0;
+let zm=1,keep=null,raf=0,cty=+(localStorage.getItem('shuushi:cty')||0)%3;
+const CTI=['<svg viewBox="0 0 28 20" width="28" height="20"><rect x="3" y="9" width="4" height="9" rx="1" fill="#4da3ff"/><rect x="12" y="5" width="4" height="13" rx="1" fill="#4da3ff"/><rect x="21" y="11" width="4" height="7" rx="1" fill="#4da3ff"/><path d="M2 14L10 8 16 10 26 2" fill="none" stroke="#7fd9a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '<svg viewBox="0 0 28 20" width="28" height="20"><rect x="3" y="9" width="4" height="9" rx="1" fill="#4da3ff"/><rect x="12" y="4" width="4" height="14" rx="1" fill="#4da3ff"/><rect x="21" y="11" width="4" height="7" rx="1" fill="#4da3ff"/></svg>',
+ '<svg viewBox="0 0 28 20" width="28" height="20"><path d="M2 16L9 9 15 12 26 3" fill="none" stroke="#7fd9a0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.8" fill="#7fd9a0"/><circle cx="15" cy="12" r="1.8" fill="#7fd9a0"/></svg>'];
+$('cty').onclick=()=>{cty=(cty+1)%3;try{localStorage.setItem('shuushi:cty',String(cty))}catch(e){}keep=null;chart()};
 function pinchInit(sc){
  let d0=0,z0=1;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -732,6 +739,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.2046";
+const APP_VER="20261218.2106";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
