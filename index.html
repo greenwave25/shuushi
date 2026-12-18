@@ -114,7 +114,7 @@ input[type=text],input[type=date]{width:100%;box-sizing:border-box;font-size:20p
 /* E */
 #cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}
 .lg{font-size:11px;color:var(--sub);padding:4px 8px 4px 12px;display:flex;align-items:center;gap:10px;flex:none;min-height:34px;box-sizing:border-box}
-#cty{margin-left:auto;flex:none;width:44px;height:30px;padding:0;border:1px solid #084a8a;border-radius:8px;background:rgba(10,108,201,.13);line-height:0;display:flex;align-items:center;justify-content:center}#cty:active{background:var(--ac)}
+#cty{margin-left:auto;flex:none;display:flex;gap:2px;padding:2px;border-radius:18px;border:1px solid #084a8a;background:rgba(10,108,201,.10)}#cty button{width:34px;height:28px;padding:0;border-radius:15px;background:none;line-height:0;display:flex;align-items:center;justify-content:center;opacity:.45}#cty button.on{background:#0a4f94;opacity:1}
 .lg b{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:2px}
 svg text{fill:var(--sub);font-size:10px}
 svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*var(--za,1))}
@@ -148,7 +148,7 @@ html,body,button,.row,.ib,.c,#list,#cal{touch-action:manipulation}
 <div id="dl"></div><button id="cb">チャート</button></div>
 
 <div id="E" class="scr"><div class="hd"><button id="ebk">‹ 戻る</button><b id="et"></b><span style="width:60px;display:flex;justify-content:flex-end"><i class="fk">FAKE<br>DATA</i></span></div>
-<div class="lg"><span class="lgb"><b style="background:var(--posa)"></b>利益</span><span class="lgb"><b style="background:var(--nega)"></b>損失</span><span class="lgb"><b style="background:linear-gradient(90deg,var(--pos) 50%,var(--neg) 50%)"></b>差額</span><span id="lgt"><b style="background:var(--tot)"></b>総合計(折れ線)</span><button id="cty" aria-label="チャートの切り替え"></button></div>
+<div class="lg"><span class="lgb"><b style="background:var(--posa)"></b>利益</span><span class="lgb"><b style="background:var(--nega)"></b>損失</span><span class="lgb"><b style="background:linear-gradient(90deg,var(--pos) 50%,var(--neg) 50%)"></b>差額</span><span id="lgt"><b style="background:var(--tot)"></b>総合計(折れ線)</span><div id="cty"><button data-t="1" aria-label="棒グラフ"></button><button data-t="2" aria-label="折れ線グラフ"></button><button data-t="0" aria-label="棒と折れ線グラフ"></button></div></div>
 <div id="cw"></div></div>
 
 <div id="tb"><button id="tin" class="on">入力</button><button id="tan">分析</button><button id="tst">設定</button></div>
@@ -648,7 +648,7 @@ function chartOld(){
 function chart(){
  $('et').textContent=ttl()+'チャート';
  const nol=mode==='w'||mode==='a',ty=nol?0:cty,sB=ty!==2,sL=!nol&&ty!==1;
- $('cty').style.display=nol?'none':'';$('cty').innerHTML=CTI[ty];
+ $('cty').style.display=nol?'none':'';document.querySelectorAll('#cty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===ty));
  document.querySelectorAll('.lgb').forEach(e=>e.style.display=sB?'':'none');$('lgt').style.display=sL?'':'none';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
  if(!items.length){box.innerHTML='<div style="padding:30px;text-align:center;color:var(--sub);width:100%">データがありません</div>';return}
  const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/n*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
@@ -691,11 +691,10 @@ function chart(){
  ci.innerHTML=`<svg width="${L}" height="${H}" style="flex:none;position:sticky;left:0;z-index:2;background:var(--bg)">${ax}</svg><svg width="${W}" height="${H}" style="display:block">${s}</svg>`;
  if(keep){sc.scrollLeft=keep.fx*sc.scrollWidth-keep.cx;sc.scrollTop=keep.fy*sc.scrollHeight-keep.cy}else sc.scrollLeft=sc.scrollWidth;
 }
-let zm=1,keep=null,raf=0,cty=+(localStorage.getItem('shuushi:cty')||0)%3;
-const CTI=['<svg viewBox="0 0 28 20" width="28" height="20"><rect x="3" y="9" width="4" height="9" rx="1" fill="#4da3ff"/><rect x="12" y="5" width="4" height="13" rx="1" fill="#4da3ff"/><rect x="21" y="11" width="4" height="7" rx="1" fill="#4da3ff"/><path d="M2 14L10 8 16 10 26 2" fill="none" stroke="#7fd9a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- '<svg viewBox="0 0 28 20" width="28" height="20"><rect x="3" y="9" width="4" height="9" rx="1" fill="#4da3ff"/><rect x="12" y="4" width="4" height="14" rx="1" fill="#4da3ff"/><rect x="21" y="11" width="4" height="7" rx="1" fill="#4da3ff"/></svg>',
- '<svg viewBox="0 0 28 20" width="28" height="20"><path d="M2 16L9 9 15 12 26 3" fill="none" stroke="#7fd9a0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.8" fill="#7fd9a0"/><circle cx="15" cy="12" r="1.8" fill="#7fd9a0"/></svg>'];
-$('cty').onclick=()=>{cty=(cty+1)%3;try{localStorage.setItem('shuushi:cty',String(cty))}catch(e){}keep=null;chart()};
+let zm=1,keep=null,raf=0,cty=1;try{const v=localStorage.getItem('shuushi:cty2');if(v!=null)cty=+v%3}catch(e){}
+(()=>{const I=['<path d="M3.5 11L9 6.5 14.5 9 20.5 3.5" fill="none" stroke="#7fd9a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>','',''],B=['<rect x="4" y="12" width="3.2" height="8" rx="1" fill="#4da3ff"/><rect x="10.4" y="8" width="3.2" height="12" rx="1" fill="#4da3ff"/><rect x="16.8" y="13" width="3.2" height="7" rx="1" fill="#4da3ff"/>','<rect x="4" y="11" width="3.2" height="9" rx="1" fill="#4da3ff"/><rect x="10.4" y="5" width="3.2" height="15" rx="1" fill="#4da3ff"/><rect x="16.8" y="9" width="3.2" height="11" rx="1" fill="#4da3ff"/>','<path d="M3.5 18L9 11 13.5 14 20.5 5" fill="none" stroke="#7fd9a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'];
+ document.querySelectorAll('#cty button').forEach(b=>{const t=+b.dataset.t;b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18">'+B[t]+I[t]+'</svg>'})})();
+$('cty').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=+b.dataset.t;if(t===cty)return;cty=t;try{localStorage.setItem('shuushi:cty2',String(cty))}catch(e){}keep=null;chart()};
 function pinchInit(sc){
  let d0=0,z0=1;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -739,6 +738,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.2106";
+const APP_VER="20261218.2120";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
