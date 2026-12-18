@@ -652,7 +652,7 @@ function chart(){
  $('cty').style.display=nol?'none':'';document.querySelectorAll('#cty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===ty));
  document.querySelectorAll('.lgb').forEach(e=>e.style.display=sB?'':'none');$('lgt').style.display=sL?'':'none';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
  if(!items.length){box.innerHTML='<div style="padding:30px;text-align:center;color:var(--sub);width:100%">データがありません</div>';return}
- const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/Math.min(n,mode==='M'?31:30)*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
+ const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/Math.min(n,80)*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
  const labc=mode==='Y'?lab:mode==='M'?k=>String(+k.slice(8)):lab;
  const step=Math.max(1,Math.ceil((Math.max(...items.map(x=>labc(x.k).length))*5.6+8)/gw));
  let cum=0;const cs=items.map(x=>cum+=x.t);
@@ -744,6 +744,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.2140";
+const APP_VER="20261218.2154";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
