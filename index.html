@@ -112,7 +112,8 @@ input[type=text],input[type=date]{width:100%;box-sizing:border-box;font-size:20p
 .li.e{color:#636366}
 #cb{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:600;padding:12px 26px;border-radius:26px}
 /* E */
-#cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}
+#cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column;position:relative}
+.ar{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:30px;height:56px;display:none;align-items:center;justify-content:center;font-size:16px;color:#8fc4ff;background:rgba(10,79,148,.55);border:1px solid #084a8a;padding:0}.ar.show{display:flex}#arL{border-radius:0 14px 14px 0}#arR{right:0;border-radius:14px 0 0 14px}
 .lg{font-size:11px;color:var(--sub);padding:4px 8px 4px 12px;display:flex;align-items:center;gap:10px;flex:none;min-height:34px;box-sizing:border-box}
 #cty{margin-left:auto;flex:none;display:flex;gap:2px;padding:2px;border-radius:18px;border:1px solid #084a8a;background:rgba(10,108,201,.10)}#cty button{width:34px;height:28px;padding:0;border-radius:15px;background:none;line-height:0;display:flex;align-items:center;justify-content:center;opacity:.45}#cty button.on{background:#0a4f94;opacity:1}
 .lg b{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:2px}
@@ -651,7 +652,7 @@ function chart(){
  $('cty').style.display=nol?'none':'';document.querySelectorAll('#cty button').forEach(b=>b.classList.toggle('on',+b.dataset.t===ty));
  document.querySelectorAll('.lgb').forEach(e=>e.style.display=sB?'':'none');$('lgt').style.display=sL?'':'none';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
  if(!items.length){box.innerHTML='<div style="padding:30px;text-align:center;color:var(--sub);width:100%">データがありません</div>';return}
- const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/n*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
+ const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/Math.min(n,mode==='M'?31:30)*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
  const labc=mode==='Y'?lab:mode==='M'?k=>String(+k.slice(8)):lab;
  const step=Math.max(1,Math.ceil((Math.max(...items.map(x=>labc(x.k).length))*5.6+8)/gw));
  let cum=0;const cs=items.map(x=>cum+=x.t);
@@ -686,11 +687,16 @@ function chart(){
    if(!pick)pick=[q[0],q[1]+(dir==='up'?-8:th+6),'middle'];
    s+=`<text x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}" class="amt" style="fill:var(--tot);font-weight:700;paint-order:stroke;stroke:#000;stroke-width:5px;stroke-linejoin:round">${txt}</text>`})}
  let sc=$('sc');
- if(!sc){box.innerHTML='<div id="sc" style="flex:1;overflow:auto;min-width:0;touch-action:pan-x pan-y"><div id="cin" style="display:flex;width:max-content"></div></div>';sc=$('sc');pinchInit(sc)}
+ if(!sc){box.innerHTML='<div id="sc" style="flex:1;overflow:auto;min-width:0;touch-action:pan-x pan-y"><div id="cin" style="display:flex;width:max-content"></div></div><button class="ar" id="arL" aria-label="左へ">◀</button><button class="ar" id="arR" aria-label="右へ">▶</button>';sc=$('sc');pinchInit(sc);
+  sc.addEventListener('scroll',arUpd,{passive:true});$('arL').onclick=()=>arGo(-1);$('arR').onclick=()=>arGo(1)}
+ $('arL').style.left=L+'px';
  const ci=$('cin');ci.style.height=H+'px';
  ci.innerHTML=`<svg width="${L}" height="${H}" style="flex:none;position:sticky;left:0;z-index:2;background:var(--bg)">${ax}</svg><svg width="${W}" height="${H}" style="display:block">${s}</svg>`;
  if(keep){sc.scrollLeft=keep.fx*sc.scrollWidth-keep.cx;sc.scrollTop=keep.fy*sc.scrollHeight-keep.cy}else sc.scrollLeft=sc.scrollWidth;
+ arUpd();
 }
+function arUpd(){const sc=$('sc');if(!sc||!$('arL'))return;$('arL').classList.toggle('show',sc.scrollLeft>2);$('arR').classList.toggle('show',sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2)}
+function arGo(d){const sc=$('sc');if(sc)sc.scrollBy({left:d*Math.round((sc.clientWidth-Math.round(44*zf()))*.9),behavior:'smooth'})}
 let zm=1,keep=null,raf=0,cty=1;try{const v=localStorage.getItem('shuushi:cty2');if(v!=null)cty=+v%3}catch(e){}
 (()=>{const I=['<path d="M3.5 11L9 6.5 14.5 9 20.5 3.5" fill="none" stroke="#7fd9a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>','',''],B=['<rect x="4" y="12" width="3.2" height="8" rx="1" fill="#4da3ff"/><rect x="10.4" y="8" width="3.2" height="12" rx="1" fill="#4da3ff"/><rect x="16.8" y="13" width="3.2" height="7" rx="1" fill="#4da3ff"/>','<rect x="4" y="11" width="3.2" height="9" rx="1" fill="#4da3ff"/><rect x="10.4" y="5" width="3.2" height="15" rx="1" fill="#4da3ff"/><rect x="16.8" y="9" width="3.2" height="11" rx="1" fill="#4da3ff"/>','<path d="M3.5 18L9 11 13.5 14 20.5 5" fill="none" stroke="#7fd9a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'];
  document.querySelectorAll('#cty button').forEach(b=>{const t=+b.dataset.t;b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18">'+B[t]+I[t]+'</svg>'})})();
@@ -738,6 +744,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.2120";
+const APP_VER="20261218.2140";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
