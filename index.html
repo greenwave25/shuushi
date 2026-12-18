@@ -108,6 +108,8 @@ input[type=text],input[type=date]{width:100%;box-sizing:border-box;font-size:20p
 #dl{flex:1;overflow-y:auto;min-height:0;padding-bottom:80px}
 .li{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;gap:4px;padding:9px 10px;border-bottom:1px solid var(--ln);font-size:13px;text-align:right}
 .li :first-child{text-align:left}.li:not(.h)>:first-child{font-size:15px}.li:not(.h)>:not(:first-child){font-size:calc(13px*var(--za,1))}.li.h{color:var(--sub);font-size:13px;position:sticky;top:0;z-index:3;background:var(--bg)}
+.dk{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 11px;margin:-4px 0;border-radius:16px;border:1px solid var(--ac);background:rgba(10,108,201,.22);color:var(--tx);font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap}.dk em{font-style:normal;font-size:19px;line-height:1;color:#4da3ff;margin-top:-2px}.dk:active{background:var(--ac)}
+.li.e{color:#636366}
 #cb{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:600;padding:12px 26px;border-radius:26px}
 /* E */
 #cw{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}
@@ -195,7 +197,7 @@ const today=()=>iso(new Date());
 const f=n=>n==null?'-':(n>0?'+':'')+n.toLocaleString('ja-JP');
 const c=n=>n>0?'pos':n<0?'neg':'';
 const tot=d=>{const v=data[d];if(!v)return null;const a=[v.m,v.g].filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0):null};
-let sel=today(),flt={from:'',to:'',m:true,g:true},mode='d',items=[];
+let sel=today(),flt={from:'',to:'',m:true,g:true},mode='d',items=[],dkey='',stk=[];
 const show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));const tb={A:'tin',B:'tin',C:'tan',D:'tan',E:'tan',F:'tst',G:'tst',H:'tst'}[id];document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.id===tb))};
 const wd='日月火水木金土';
 
@@ -571,7 +573,7 @@ $('cbk').onclick=()=>goA();
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{
  flt={from:$('cf').value,to:$('ct').value,m:$('cm').checked,g:$('cg').checked};
  if(!flt.m&&!flt.g){flt.m=flt.g=true;$('cm').checked=$('cg').checked=true}
- mode=b.dataset.md;list();
+ mode=b.dataset.md;stk=[];list();$('dl').scrollTop=0;
 });
 function agg(){
  const o={};
@@ -579,24 +581,31 @@ function agg(){
   if(flt.from&&d<flt.from)return;if(flt.to&&d>flt.to)return;
   const v=data[d],m=flt.m?v.m:null,g=flt.g?v.g:null;
   if(m==null&&g==null)return;
-  const k=mode==='a'?'all':mode==='w'?String(new Date(d+'T00:00:00').getDay()):mode==='y'?d.slice(0,4):mode==='m'?d.slice(0,7):d;
+  if(mode==='Y'&&d.slice(0,4)!==dkey)return;if(mode==='M'&&d.slice(0,7)!==dkey)return;
+  const k=mode==='a'?'all':mode==='w'?String(new Date(d+'T00:00:00').getDay()):mode==='y'?d.slice(0,4):(mode==='m'||mode==='Y')?d.slice(0,7):d;
   const r=o[k]||(o[k]={k,m:null,g:null,pr:0,ls:0,t:0});
   if(m!=null)r.m=(r.m||0)+m;if(g!=null)r.g=(r.g||0)+g;
-  const dv=(m||0)+(g||0);r.t+=dv;if(mode==='d'){[m,g].forEach(q=>{if(q>0)r.pr+=q;else if(q<0)r.ls+=q})}else if(dv>0)r.pr+=dv;else r.ls+=dv;
+  const dv=(m||0)+(g||0);r.t+=dv;if(mode==='d'||mode==='M'){[m,g].forEach(q=>{if(q>0)r.pr+=q;else if(q<0)r.ls+=q})}else if(dv>0)r.pr+=dv;else r.ls+=dv;
  });
+ if(mode==='Y'||mode==='M'){const n=mode==='Y'?12:new Date(+dkey.slice(0,4),+dkey.slice(5,7),0).getDate();
+  for(let i=1;i<=n;i++){const k=dkey+'-'+p(i);if(!o[k])o[k]={k,m:null,g:null,pr:0,ls:0,t:0,e:1}}}
  return Object.values(o).sort((a,b)=>a.k<b.k?-1:1);
 }
-const lab=k=>mode==='a'?'全期間':mode==='w'?'日月火水木金土'[k]+'曜日':mode==='y'?k+'年':mode==='m'?k.replace('-','/'):k.slice(2).replace(/-/g,'/');
+const lab=k=>mode==='Y'?(+k.slice(5))+'月':mode==='M'?(+k.slice(8))+'日':mode==='a'?'全期間':mode==='w'?'日月火水木金土'[k]+'曜日':mode==='y'?k+'年':mode==='m'?k.replace('-','/'):k.slice(2).replace(/-/g,'/');
 const mname={y:'年別',m:'月別',d:'日別',w:'曜日別',a:'全期間'};
+const ttl=()=>mode==='Y'?dkey+'年の':mode==='M'?dkey.slice(0,4)+'年'+(+dkey.slice(5))+'月の':mname[mode];
 function list(){
  items=agg();
- $('dt').textContent=mname[mode]+'収支';
- const r=mode==='w'?items:items.slice().reverse();
+ const dr=mode==='Y'||mode==='M',tap=mode==='y'||mode==='m'||mode==='Y';
+ $('dt').textContent=ttl()+'収支';
+ const r=mode==='M'?items.filter(x=>!x.e):dr||mode==='w'?items:items.slice().reverse();
+ const lb=x=>(mode==='d'||mode==='M')?lab(x.k)+'('+wd[new Date(x.k+'T00:00:00').getDay()]+')':lab(x.k);
  $('dl').innerHTML='<div class="li h"><span>期間</span><span>信用</span><span>現物</span><span>合計</span></div>'+
-  (r.length?r.map(x=>`<div class="li"><span class="pd ${x.t>0?'bp':x.t<0?'bn':''}">${mode==='d'?lab(x.k)+'('+wd[new Date(x.k+'T00:00:00').getDay()]+')':lab(x.k)}</span><span class="${c(x.m)}">${flt.m?f(x.m):'-'}</span><span class="${c(x.g)}">${flt.g?f(x.g):'-'}</span><b class="${c(x.t)}">${f(x.t)}</b></div>`).join(''):'<div style="padding:30px;text-align:center;color:var(--sub)">データがありません</div>');
+  (r.length?r.map(x=>x.e?`<div class="li e"><span class="pd">${lb(x)}</span><span>-</span><span>-</span><b>-</b></div>`:`<div class="li"><span class="pd ${x.t>0?'bp':x.t<0?'bn':''}">${tap?`<button class="dk" data-k="${x.k}">${lb(x)}<em>›</em></button>`:lb(x)}</span><span class="${c(x.m)}">${flt.m?f(x.m):'-'}</span><span class="${c(x.g)}">${flt.g?f(x.g):'-'}</span><b class="${c(x.t)}">${f(x.t)}</b></div>`).join(''):'<div style="padding:30px;text-align:center;color:var(--sub)">データがありません</div>');
  show('D');
 }
-$('dbk').onclick=()=>show('C');
+$('dl').onclick=e=>{const b=e.target.closest('.dk');if(!b)return;stk.push({mode,dkey,top:$('dl').scrollTop});dkey=b.dataset.k;mode=mode==='y'?'Y':'M';list();$('dl').scrollTop=0};
+$('dbk').onclick=()=>{if(stk.length){const q=stk.pop();mode=q.mode;dkey=q.dkey;list();$('dl').scrollTop=q.top}else show('C')};
 $('cb').onclick=()=>{zm=1;keep=null;show('E');chart()};
 $('ebk').onclick=()=>show('D');
 function chartOld(){
@@ -635,11 +644,11 @@ function chartOld(){
  box.scrollLeft=W;
 }
 function chart(){
- $('et').textContent=mname[mode]+'チャート';
+ $('et').textContent=ttl()+'チャート';
  $('lgt').style.display=(mode==='w'||mode==='a')?'none':'';const box=$('cw');if(!keep)box.innerHTML='';box.style.cssText='flex-direction:row;overflow:hidden';
  if(!items.length){box.innerHTML='<div style="padding:30px;text-align:center;color:var(--sub);width:100%">データがありません</div>';return}
  const n=items.length,L=Math.round(44*zf()),gw=(box.clientWidth-L-48)/n*zm,H=Math.round(box.clientHeight*zm),top=Math.round(26*zf()),bot=H-Math.round(36*zf()),hh=bot-top;
- const labc=lab;
+ const labc=mode==='Y'?lab:mode==='M'?k=>String(+k.slice(8)):lab;
  const step=Math.max(1,Math.ceil((Math.max(...items.map(x=>labc(x.k).length))*5.6+8)/gw));
  let cum=0;const cs=items.map(x=>cum+=x.t);
  const all=[0,...items.flatMap(x=>[x.pr,x.ls,x.t]),...((mode==='w'||mode==='a')?[]:cs)];
@@ -722,6 +731,6 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.0724";
+const APP_VER="20261218.1938";
 document.getElementById("appVer").textContent=APP_VER;
 </script></body></html>
