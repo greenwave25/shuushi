@@ -127,8 +127,14 @@ svg text.amt{font-size:calc(10px*var(--za,1))}svg text.amt2{font-size:calc(9px*v
 .verbox .vn{font-size:17px;font-weight:700;color:var(--tx)}
 .verbox .vv{margin-left:auto;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
 html,body,button,.row,.ib,.c,#list,#cal{touch-action:manipulation}
+#rot{position:fixed;inset:0;background:#000;color:#f2f2f7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9999;text-align:center;padding:20px;box-sizing:border-box}
+html.land #rot{display:flex}
+#rot .ri{font-size:56px;line-height:1}
+#rot b{font-size:18px}
+#rot small{color:#8e8e93;font-size:13px}
 </style></head><body>
 <div id="sbc"></div>
+<div id="rot"><span class="ri">📱</span><b>スマホを縦向きにしてください</b><small>このアプリは縦向きで使います</small></div>
 <div id="cmsg"></div>
 
 <div id="A" class="scr on"><div id="srow"><span id="smsg"></span><button id="sbtn"></button></div><div id="cal"></div>
@@ -747,6 +753,33 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261218.2203";
+const APP_VER="20261221.1442";
 document.getElementById("appVer").textContent=APP_VER;
+/* 横向き対策：スマホが横向きのときは「縦向きにしてください」を出す。Androidのホーム画面アプリは縦向きに固定を試みる */
+(function(){
+  const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+  const isLand=()=>{
+    const so=screen.orientation;
+    if(so&&so.type)return so.type.indexOf('landscape')===0;
+    if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;
+    return innerWidth>innerHeight;
+  };
+  const upd=()=>{
+    const on=phone()&&isLand();
+    document.documentElement.classList.toggle('land',on);
+    if(on&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  };
+  const tryLock=()=>{
+    try{
+      const so=screen.orientation;
+      const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+      if(so&&so.lock&&sa&&/Android/i.test(navigator.userAgent))so.lock('portrait').catch(()=>{});
+    }catch(e){}
+  };
+  addEventListener('orientationchange',()=>setTimeout(upd,50));
+  addEventListener('resize',upd);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',upd);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){upd();tryLock();}});
+  upd();tryLock();
+})();
 </script></body></html>
