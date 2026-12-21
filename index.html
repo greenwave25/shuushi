@@ -134,7 +134,7 @@ html.land #rot{display:flex}
 #rot small{color:#8e8e93;font-size:13px}
 </style></head><body>
 <div id="sbc"></div>
-<div id="rot"><span class="ri">📱</span><b>スマホを縦向きにしてください</b><small>このアプリは縦向きで使います</small></div>
+<div id="rot"><span class="ri">📱</span><b>このアプリは縦向き使用専用です</b><small>スマホを縦向きにしてください</small></div>
 <div id="cmsg"></div>
 
 <div id="A" class="scr on"><div id="srow"><span id="smsg"></span><button id="sbtn"></button></div><div id="cal"></div>
@@ -753,7 +753,7 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261221.1442";
+const APP_VER="20261221.1453";
 document.getElementById("appVer").textContent=APP_VER;
 /* 横向き対策：スマホが横向きのときは「縦向きにしてください」を出す。Androidのホーム画面アプリは縦向きに固定を試みる */
 (function(){
@@ -764,10 +764,20 @@ document.getElementById("appVer").textContent=APP_VER;
     if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;
     return innerWidth>innerHeight;
   };
+  /* 縦に戻したあと、iPhoneで画面のずれが残ってタップが効かなくなるのを防ぐ */
+  const fix=()=>{
+    try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
+    const m=document.querySelector('meta[name=viewport]');
+    if(m){const c=m.getAttribute('content');m.setAttribute('content',c+',x');m.setAttribute('content',c)}
+    const b=document.body;b.style.display='none';void b.offsetHeight;b.style.display='';
+  };
+  let was=false;
   const upd=()=>{
     const on=phone()&&isLand();
     document.documentElement.classList.toggle('land',on);
     if(on&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    if(was&&!on){fix();setTimeout(fix,300);setTimeout(fix,800)}
+    was=on;
   };
   const tryLock=()=>{
     try{
