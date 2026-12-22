@@ -169,16 +169,16 @@ html.land #rot{display:flex}
 <div id="load" class="show"><img id="lico" src="apple-touch-icon.png" alt=""><div id="lt">読み込み中…</div><div class="pg"><i id="pgi"></i></div><small id="lp"></small></div>
 <script>setTimeout(function(){var l=document.getElementById("load");if(l)l.classList.remove("show")},15000)</script>
 <div id="ymo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:25;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:16px;width:100%;max-width:340px;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><button id="yp" class="mv" aria-label="前年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="yl" style="font-size:20px"></b><button id="yn" class="mv" aria-label="翻年"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="yg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="yc" style="flex:1;background:var(--bg);padding:12px;font-size:15px">キャンセル</button><button id="yt" aria-label="本日へ" style="background:var(--bg);padding:10px 18px;color:#fff;line-height:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="8" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></button></div></div></div>
-<div id="cfo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:20px;width:100%;max-width:360px;box-sizing:border-box"><div style="font-weight:700;font-size:17px;margin-bottom:10px">確認</div><div id="cfm" style="font-size:15px;line-height:1.5;margin-bottom:18px"></div><div class="row"><button id="cfn" class="big" style="padding:14px;font-size:16px">キャンセル</button><button id="cfy" class="big neg" style="padding:14px;font-size:16px">削除して取り込む</button></div></div></div>
+<div id="cfo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;align-items:center;justify-content:center;padding:24px"><div style="background:var(--bg2);border-radius:16px;padding:20px;width:100%;max-width:360px;box-sizing:border-box"><div style="font-weight:700;font-size:17px;margin-bottom:10px">確認</div><div id="cfm" style="font-size:15px;line-height:1.5;margin-bottom:18px"></div><div class="row"><button id="cfn" class="big" style="padding:14px;font-size:16px">キャンセル</button><button id="cfy" class="big neg" style="padding:14px;font-size:16px">置き換える</button></div></div></div>
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="set" class="ov"><div class="shead">設定</div><div class="form">
 <div class="verbox"><img src="apple-touch-icon.png" alt=""><span class="vn">収支ポン！</span><span class="vv" id="appVer"></span></div>
 <button class="sbtn initbtn" id="initBtn" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">保存方法</span><span class="iv" id="iv0"></span></div><div class="irow" id="ir1"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div></button>
 <button class="sbtn initbtn" id="dispBtn" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">金額の文字サイズ</span><span class="iv" id="dv1"></span></div><div class="irow"><span class="ik">利益の色</span><span class="iv" id="dv2"></span></div><div class="irow"><span class="ik">損失の色</span><span class="iv" id="dv3"></span></div></button>
-<button class="sbtn" id="mim">インポート<small>ファイルから収支データを取り込み、現在のデータをすべて置き換えます</small></button>
-<button class="sbtn" id="mex">エクスポート<small>収支データをマイ収支の形式でファイルに書き出します</small></button>
-<button class="sbtn" id="mcv">CSVファイル出力<small>収支データを日付,信用,現物のCSV形式でファイルに書き出します</small></button>
+<button class="sbtn" id="mex" type="button">バックアップを作る<small>すべての収支データのバックアップをファイルに作成します</small></button>
+<button class="sbtn" id="mim" type="button">バックアップから戻す<small>バックアップファイルから収支データを復元します。今のデータはすべて置き換わります</small></button>
+<button class="sbtn" id="mcv" type="button">CSVファイル出力<small>すべての収支データを、表計算ソフトなどで開けるファイル（日付,信用,現物）に作成します</small></button>
 <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
 </div><div class="bar"><button id="sback">戻る</button></div></div>
 <div id="init" class="ov"><div class="shead">初期設定</div><div class="form">
@@ -186,7 +186,7 @@ html.land #rot{display:flex}
 <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="g" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">Googleに保存する</label>
 <div class="hint">データをGoogleに保存します。他の端末とも同じデータを使えます。</div>
 <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="l" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">この端末だけで使う</label>
-<div class="hint">データはこの端末の中だけに保存されます。大事なデータは、エクスポートで残してください。</div>
+<div class="hint">データはこの端末の中だけに保存されます。大事なデータは、バックアップを作って残してください。</div>
 <div id="gblk">
 <label class="f fh">Googleアカウント<small>（ドライブ連携用のメールアドレス）</small></label><input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
 <div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、ドライブには接続できません。</div>
@@ -539,15 +539,15 @@ $('mim').onclick=()=>{if(fake){toast('FAKE DATA中は使えません','err');ret
 function dlFile(text,name){const b=new Blob([text],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 async function doExport(k){
  if(fake){toast('FAKE DATA中は使えません','err');return}
- const isE=k==='e',label=isE?'エクスポート':'CSVファイル出力',name=(isE?'収支バックアップ_':'収支_')+today()+'.csv',body=isE?dump():'\ufeff'+csv();
+ const isE=k==='e',label=isE?'バックアップ':'CSVファイル',name=(isE?'収支バックアップ_':'収支_')+today()+'.csv',body=isE?dump():'\ufeff'+csv();
  try{
   if(matchMedia('(pointer:coarse)').matches&&navigator.share&&navigator.canShare){
    const f=new File([body],name,{type:'text/csv'});
-   if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast(label+'しました');return}}
-  dlFile(body,name);toast(label+'しました')}
+   if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast(label+'を作りました');return}}
+  dlFile(body,name);toast(label+'を作りました')}
  catch(e){
   if(e&&e.name==='AbortError')return;
-  try{dlFile(body,name);toast(label+'しました')}catch(e2){toast(label+'に失敗しました','err')}}
+  try{dlFile(body,name);toast(label+'を作りました')}catch(e2){toast(label+'を作れませんでした','err')}}
 }
 $('fp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{doImport(await f.text())}catch(x){toast('読み込めないファイルです','err')}};
 const cmsg=t=>{const e=$('cmsg');e.textContent=t;e.style.display='block';clearTimeout(cmsg.h);cmsg.h=setTimeout(()=>e.style.display='none',1800)};
@@ -574,9 +574,9 @@ function doImport(text){
   nd[d]={m,g};ok++;
  });
  ok=Object.keys(nd).length;if(!ok){toast('読み込めないファイルです','err');return}
- $('cfm').textContent='既存のデータ（'+Object.keys(data).length+'日分）をすべて削除し、取り込む内容（'+ok+'件）に置き換えます。この操作は元に戻せません。よろしいですか？';
+ $('cfm').textContent='現在のデータ（'+Object.keys(data).length+'日分）をすべて削除し、戻す内容（'+ok+'日分）に置き換えます。よろしいですか？';
  $('cfo').style.display='flex';
- $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast('インポートしました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
+ $('cfy').onclick=()=>{$('cfo').style.display='none';data=nd;store();goA(today().slice(0,7));toast('バックアップから戻しました'+(bad?'（'+bad+'行は読み込めませんでした）':''))};
 }
 $('cbk').onclick=()=>goA();
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{
@@ -753,7 +753,7 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261221.1453";
+const APP_VER="20261222.1044";
 document.getElementById("appVer").textContent=APP_VER;
 /* 横向き対策：スマホが横向きのときは「縦向きにしてください」を出す。Androidのホーム画面アプリは縦向きに固定を試みる */
 (function(){
