@@ -673,18 +673,19 @@ function chart(){
  items.forEach((x,i)=>{
   const cx=i*gw+gw/2+24,bw=Math.min(30*zm,gw*.6),lb=(n-1-i)%step===0;
   if(lb||gw>=12)s+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${bot}" stroke="${lb?'var(--ln)':'#3d3d41'}" stroke-width="1"${lb?'':' stroke-dasharray="3 4"'}/>`;
-  if(sB)[[x.pr,hexA(st.pc,.4),bw],[x.ls,hexA(st.lc,.4),bw],[x.t,x.t>=0?st.pc:st.lc,bw*.47]].forEach(([v,col,bw])=>{
+  if(sB&&!x.e)[[x.pr,hexA(st.pc,.4),bw],[x.ls,hexA(st.lc,.4),bw],[x.t,x.t>=0?st.pc:st.lc,bw*.47]].forEach(([v,col,bw])=>{
    const yy=y(v);br.push([cx-bw/2,cx+bw/2,Math.min(yy,z),Math.max(yy,z)]);s+=`<rect x="${cx-bw/2}" y="${Math.min(yy,z)}" width="${bw}" height="${Math.max(1,Math.abs(yy-z))}" fill="${col}" rx="2"/>`;
   });
-  if(sL)pts.push([cx,y(cs[i])]);
+  if(sL&&!x.e)pts.push([cx,y(cs[i]),cs[i]]);
   if((n-1-i)%step===0)s+=`<text x="${cx}" y="${H-5}" text-anchor="middle">${labc(x.k)}</text>`;
   if(gw>=6)s+=`<line x1="${cx}" x2="${cx}" y1="${H-19}" y2="${H-15}" stroke="var(--sub)" stroke-width="1"/>`;
  });
- s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--tot)" stroke-width="${sB?1.5:2}" stroke-linejoin="round"/>`;
+ s+=`<polyline points="${pts.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="var(--tot)" stroke-width="${sB?1.5:2}" stroke-linejoin="round"/>`;
+ if(pts.length===1)s+=`<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="3" fill="var(--tot)"/>`;
  
- if(pts.length){const iM=cs.indexOf(Math.max(...cs)),im=cs.indexOf(Math.min(...cs)),zf0=zf(),th=12*zf0;
+ if(pts.length){const pv=pts.map(q=>q[2]),iM=pv.indexOf(Math.max(...pv)),im=pv.indexOf(Math.min(...pv)),zf0=zf(),th=12*zf0;
   [[iM,'up'],[im,'down']].forEach(([i,dir],j)=>{if(j&&im===iM)return;
-   const q=pts[i],txt=f(cs[i]),tw=txt.length*6.4*zf0+4;
+   const q=pts[i],txt=f(q[2]),tw=txt.length*6.4*zf0+4;
    const C=dir==='up'?[[0,-8,'middle'],[12,-6,'start'],[-12,-6,'end'],[0,th+6,'middle'],[12,th,'start'],[-12,th,'end']]:[[0,th+6,'middle'],[12,th,'start'],[-12,th,'end'],[0,-8,'middle'],[12,-6,'start'],[-12,-6,'end']];
    let pick=null,best=1e9;
    for(const [dx,dy,an] of C){const px=q[0]+dx,py=q[1]+dy,x0=an==='middle'?px-tw/2:an==='end'?px-tw:px,x1=x0+tw,y0=py-th,y1=py+3;
@@ -753,7 +754,7 @@ updInit();
 startDrive();
 if(!redirecting)reqPersist();
 if(!connecting&&!(typeof redirecting!=="undefined"&&redirecting))$("load").classList.remove("show");
-const APP_VER="20261222.1044";
+const APP_VER="20261225.1030";
 document.getElementById("appVer").textContent=APP_VER;
 /* 横向き対策：スマホが横向きのときは「縦向きにしてください」を出す。Androidのホーム画面アプリは縦向きに固定を試みる */
 (function(){
